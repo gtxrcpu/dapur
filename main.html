@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIS Dashboard - Pemetaan & Analisis Sekolah</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <!-- Leaflet MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --bg-panel: #131c31;
+      --bg-card: #0f172a;
+      --bg-hover: #1e293b;
+      --border: #293548;
+      --border-light: #3b4b63;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --accent: #38bdf8;
+      --primary: #2563eb;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { display: flex; height: 100vh; overflow: hidden; background: var(--bg-base); color: var(--text-main); }
+
+    /* Map Area (Left) */
+    #map-container { position: relative; flex: 1; height: 100%; min-width: 0; }
+    #map { width: 100%; height: 100%; z-index: 1; background: #090e1a; }
+
+    /* Floating Map Toolbar */
+    .map-toolbar {
+      position: absolute; top: 16px; left: 56px; z-index: 1000;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .map-btn {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); transition: all 0.2s;
+    }
+    .map-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: var(--accent); transform: translateY(-1px); }
+    .map-btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #3b82f6; color: #fff;
+    }
+    .map-btn-primary:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+    .map-btn.is-off { opacity: 0.65; border-color: var(--border); }
+
+    /* Floating Map Legend (Bottom Left) */
+    .map-legend {
+      position: absolute; bottom: 20px; left: 16px; z-index: 1000;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+      font-size: 11px; font-weight: 600; color: var(--text-soft);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot {
+      width: 9px; height: 9px; border: 1.5px solid #fff;
+      border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.15);
+    }
+    .legend-sep { width: 1px; height: 12px; background: var(--border-light); }
+
+    /* Sidebar (Right) */
+    #sidebar {
+      width: 400px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 1001;
+      flex-shrink: 0;
+      box-shadow: -10px 0 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .eyebrow {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .active-filter-pill {
+      display: none;
+      align-items: center; gap: 5px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 99px; cursor: pointer;
+    }
+    .active-filter-pill.visible { display: inline-flex; }
+    .header h1 { font-size: 17px; font-weight: 700; color: var(--text-main); line-height: 1.3; }
+    .header p { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: #0f172a; }
+    .tab-btn {
+      flex: 1; padding: 11px 6px; background: none; border: none; color: var(--text-muted);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .tab-btn:hover { color: var(--text-main); background: rgba(30, 41, 59, 0.4); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--bg-panel); }
+
+    .sidebar-content { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 20px; }
+    .sidebar-content::-webkit-scrollbar { width: 6px; }
+    .sidebar-content::-webkit-scrollbar-track { background: var(--bg-panel); }
+    .sidebar-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .sidebar-content::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .controls { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Status Box */
+    #statusBox {
+      font-size: 11.5px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: #422006;
+      color: #fde68a;
+      border: 1px solid #854d0e;
+      line-height: 1.4;
+    }
+    #statusBox.ok { background: rgba(6, 78, 59, 0.55); color: #a7f3d0; border-color: #0f766e; }
+    #statusBox.err { background: #450a0a; color: #fecaca; border-color: #991b1b; }
+
+    /* Stat Cards */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .stat-card span { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .stat-card strong { display: block; font-size: 21px; line-height: 1.25; color: var(--text-main); margin-top: 3px; font-weight: 800; }
+    .stat-card.accent strong { color: var(--amber-light); }
+
+    /* Jenjang Distribution Bar */
+    .jenjang-dist-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .jenjang-dist-title {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      margin-bottom: 7px; display: flex; justify-content: space-between;
+    }
+    .jenjang-bar {
+      display: flex; height: 8px; border-radius: 99px; overflow: hidden;
+      background: var(--bg-hover); gap: 1px; margin-bottom: 8px;
+    }
+    .jenjang-bar-seg { height: 100%; transition: width 0.3s ease; }
+    .jenjang-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .jenjang-mini-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--bg-hover); border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 6px; font-size: 10.5px; color: var(--text-soft);
+    }
+    .jenjang-mini-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    /* Radius Box */
+    .radius-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+    }
+    .radius-box label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    /* Highlight Max Student Card */
+    .highlight-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+      border: 1px solid #3b82f6; border-radius: 12px; padding: 14px 15px;
+      cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+      box-shadow: 0 4px 18px rgba(30, 58, 138, 0.35);
+    }
+    .highlight-card:hover { border-color: var(--amber-light); transform: translateY(-1px); }
+    .highlight-badge {
+      display: inline-block;
+      background: var(--amber);
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+    }
+    .highlight-card h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; line-height: 1.35; }
+    .highlight-stat { font-size: 24px; font-weight: 800; color: var(--amber-light); margin: 4px 0; }
+    .highlight-sub { font-size: 11.5px; color: var(--text-soft); line-height: 1.45; }
+
+    /* Nearby School List */
+    .nearby-header {
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .school-list { display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow-y: auto; padding-right: 2px; }
+    .school-list::-webkit-scrollbar { width: 5px; }
+    .school-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .school-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 11px; cursor: pointer; transition: border-color 0.2s, background 0.15s;
+    }
+    .school-item:hover { border-color: var(--accent); background: #141f38; }
+    .school-item.is-max { border-color: var(--amber); background: rgba(245, 158, 11, 0.09); }
+    .school-item.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .school-item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .school-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); line-height: 1.3; }
+    .student-pill {
+      background: var(--bg-hover); border: 1px solid var(--border); color: var(--accent);
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+    }
+    .school-item.is-max .student-pill { background: var(--amber); color: #0f172a; border-color: var(--amber); }
+    .school-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
+
+    /* Filter & Area Ranking */
+    .control-group label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 5px;
+    }
+    select, input[type="text"] {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 13px;
+      transition: border-color 0.2s;
+    }
+    select:focus, input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    input[type="text"]::placeholder { color: #64748b; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 2px; }
+    .btn-action, .file-label {
+      flex: 1; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
+      font-weight: 600; cursor: pointer; text-align: center; border: 1px solid transparent;
+      transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-reset { background: var(--bg-hover); color: var(--text-main); border-color: var(--border-light); }
+    .btn-reset:hover { background: #334155; }
+    .file-label { background: var(--primary); color: #fff; border-color: #3b82f6; }
+    .file-label:hover { background: #1d4ed8; }
+    #csvFileInput { display: none; }
+
+    .area-card {
+      background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+      border: 1px solid #2563eb;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .section-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    #areaSummary { font-size: 11.5px; color: var(--text-soft); margin-bottom: 10px; line-height: 1.45; }
+    #areaRanking { display: flex; flex-direction: column; gap: 7px; }
+    .area-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      padding: 9px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .area-row:hover { border-color: var(--accent); background: #172554; }
+    .area-row.is-top { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+    .area-row-top { display: flex; align-items: center; gap: 9px; width: 100%; }
+    .area-rank {
+      width: 23px; height: 23px; border-radius: 7px;
+      display: grid; place-items: center; flex: none;
+      background: var(--bg-hover); color: var(--accent);
+      font-size: 11px; font-weight: 800;
+    }
+    .area-row.is-top .area-rank { background: var(--amber); color: #0f172a; }
+    .area-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .area-sub { display: block; color: var(--text-muted); font-size: 10px; font-weight: 500; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .area-count {
+      background: var(--bg-hover); border: 1px solid var(--border); color: var(--amber-light);
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap;
+    }
+    .area-bar-track { width: 100%; height: 4px; background: var(--bg-hover); border-radius: 99px; overflow: hidden; }
+    .area-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+    .area-row.is-top .area-bar-fill { background: var(--amber); }
+
+    /* Detail Tab */
+    .detail-empty {
+      padding: 24px 18px; border: 1px dashed var(--border-light); border-radius: 12px;
+      color: var(--text-muted); font-size: 13px; line-height: 1.6; text-align: center;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .detail-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .detail-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .jenjang-pill { color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+    .rpjmn-pill {
+      background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-soft);
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px;
+    }
+    .detail-card h2 { font-size: 17px; margin: 10px 0 3px; color: var(--text-main); line-height: 1.35; }
+    .detail-card p { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .detail-box {
+      background: var(--bg-panel); border: 1px solid var(--border); padding: 10px; border-radius: 8px; min-width: 0;
+    }
+    .detail-box span { display: block; font-size: 10.5px; color: var(--text-muted); }
+    .detail-box strong {
+      display: block; font-size: 13.5px; color: var(--text-main); margin-top: 3px; overflow-wrap: anywhere;
+    }
+    .detail-box.highlight strong { color: var(--amber-light); font-size: 16px; }
+    .detail-focus-btn {
+      width: 100%; margin-top: 14px; padding: 9px 12px; border-radius: 8px;
+      background: var(--primary); border: 1px solid #3b82f6; color: #fff;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .detail-focus-btn:hover { background: #1d4ed8; }
+
+    /* Custom School Marker */
+    .leaflet-div-icon { background: transparent; border: none; }
+    .school-marker-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    }
+    .school-marker-wrap.has-badge { transform: translate(-50%, -62%); }
+    .marker-badge-max {
+      background: var(--amber); color: #0f172a; font-size: 9.5px; font-weight: 800;
+      padding: 1px 7px; border-radius: 99px; margin-bottom: 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45); white-space: nowrap; border: 1.5px solid #fff;
+    }
+    .school-marker-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .school-marker-circle:hover { transform: scale(1.15); }
+    .school-marker-circle.is-max {
+      width: 40px; height: 40px; border-color: #fef08a;
+      animation: maxPulse 2.2s infinite;
+    }
+    .school-marker-circle.is-selected {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.65), 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    @keyframes maxPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 4px 12px rgba(0,0,0,0.5); }
+      50% { box-shadow: 0 0 0 9px rgba(245, 158, 11, 0), 0 4px 14px rgba(0,0,0,0.55); }
+    }
+    .marker-label {
+      margin-top: 3px; background: rgba(15, 23, 42, 0.94); color: var(--text-main);
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      border: 1px solid var(--border-light); white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+    .marker-label.is-max { border-color: var(--amber); color: #fde047; }
+
+    /* Distance Tooltip on Lines */
+    .line-dist-tooltip {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .line-dist-tooltip.is-max {
+      border-color: var(--amber);
+      color: #fde047;
+    }
+    .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before,
+    .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { display: none; }
+
+    /* Dark Theme MarkerCluster */
+    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+      background-color: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+    }
+    .marker-cluster-small div { background-color: rgba(37, 99, 235, 0.92); color: #f8fafc; }
+    .marker-cluster-medium div { background-color: rgba(14, 165, 233, 0.92); color: #0f172a; }
+    .marker-cluster-large div { background-color: rgba(245, 158, 11, 0.94); color: #0f172a; }
+    .marker-cluster div { font-weight: 800; font-size: 12px; }
+
+    /* Dark Leaflet Popup & Controls */
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #131c31; color: var(--text-main); border: 1px solid var(--border-light);
+      border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    .leaflet-popup-content { margin: 14px; font-size: 12.5px; line-height: 1.45; }
+    .leaflet-popup-close-button { color: var(--text-muted) !important; }
+    .leaflet-popup-close-button:hover { color: var(--text-main) !important; }
+    .popup-header-meta { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+    .popup-title {
+      font-weight: 700; font-size: 14.5px; color: var(--text-main);
+      margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    .popup-stat-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px;
+    }
+    .popup-stat-bar span { color: var(--text-muted); font-size: 11.5px; }
+    .popup-stat-bar strong { color: var(--amber-light); font-size: 13px; }
+    .popup-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .popup-table td { padding: 2.5px 0; vertical-align: top; color: #e2e8f0; }
+    .popup-table td:first-child { color: var(--text-muted); width: 95px; font-weight: 600; }
+    .popup-actions { display: flex; gap: 6px; margin-top: 9px; }
+    .popup-detail-btn {
+      flex: 1; padding: 7px 8px; border-radius: 6px;
+      background: var(--primary); border: 1px solid #3b82f6; color: #fff;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .popup-detail-btn:hover { background: #1d4ed8; }
+
+    .leaflet-control-layers {
+      background: rgba(15, 23, 42, 0.9) !important;
+      backdrop-filter: blur(10px);
+      color: var(--text-main) !important;
+      border: 1px solid var(--border) !important; border-radius: 9px !important;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35) !important;
+    }
+    .leaflet-control-layers-expanded { padding: 8px 12px !important; font-size: 12.5px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      #sidebar { width: min(46vw, 400px); }
+      .sidebar-content { padding: 13px; }
+      .stat-card strong { font-size: 18px; }
+      .map-legend { display: none; }
+    }
+    @media (max-width: 540px) {
+      body { flex-direction: column; }
+      #map-container { height: 50vh; min-height: 250px; flex: none; }
+      #sidebar { width: 100%; height: 50vh; border-left: none; border-top: 1px solid var(--border); }
+      .map-toolbar { left: 52px; top: 12px; }
+      .map-btn { padding: 7px 10px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Map Container (Left) -->
+  <div id="map-container">
+    <div class="map-toolbar">
+      <button type="button" class="map-btn map-btn-primary" id="btnFitBounds">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Reset Tampilan</span>
+      </button>
+      <button type="button" class="map-btn" id="btnToggleLines" title="Tampilkan / Sembunyikan garis & radius">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span id="toggleLinesText">Garis: Aktif</span>
+      </button>
+      <label for="csvFileInput" class="map-btn" style="margin:0;">
+        <span>+ Pilih File CSV</span>
+      </label>
+    </div>
+
+    <div class="map-legend" aria-label="Legenda warna jenjang sekolah">
+      <span class="legend-item"><i class="legend-dot" style="background:#ef4444"></i>SD</span>
+      <span class="legend-item"><i class="legend-dot" style="background:#3b82f6"></i>SMP</span>
+      <span class="legend-item"><i class="legend-dot" style="background:#10b981"></i>SMA</span>
+      <span class="legend-item"><i class="legend-dot" style="background:#8b5cf6"></i>SMK</span>
+      <span class="legend-item"><i class="legend-dot" style="background:#ec4899"></i>SLB</span>
+      <span class="legend-sep"></span>
+      <span class="legend-item" style="color:#fbbf24;">★ Terbanyak</span>
+    </div>
+
+    <main id="map"></main>
+  </div>
+
+  <!-- Sidebar (Right) -->
+  <aside id="sidebar">
+    <div class="header">
+      <div class="header-top">
+        <div class="eyebrow">Peta Pendidikan Indonesia</div>
+        <button type="button" id="activeFilterPill" class="active-filter-pill" title="Klik untuk reset filter">
+          Filter Aktif ✕
+        </button>
+      </div>
+      <h1>Persebaran Sekolah</h1>
+      <p>Pemetaan & Analisis Data Sekolah Kabupaten Tertinggal</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="analisis">Analisis Radius</button>
+      <button type="button" class="tab-btn" data-tab="filter">Filter & Wilayah</button>
+      <button type="button" class="tab-btn" data-tab="detail">Detail Sekolah</button>
+    </div>
+
+    <div class="sidebar-content">
+      <!-- TAB 1: ANALISIS RADIUS -->
+      <div id="tab-analisis" class="tab-pane active">
+        <div class="controls">
+          <div id="statusBox">Memuat data CSV...</div>
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span>Sekolah Ditampilkan</span>
+              <strong id="statSekolah">0</strong>
+            </div>
+            <div class="stat-card accent">
+              <span>Total Siswa</span>
+              <strong id="statSiswa">0</strong>
+            </div>
+          </div>
+
+          <div class="jenjang-dist-card" id="jenjangDistCard">
+            <div class="jenjang-dist-title">
+              <span>Distribusi Jenjang</span>
+              <span id="jenjangDistTotal" style="color:#38bdf8;">-</span>
+            </div>
+            <div class="jenjang-bar" id="jenjangBar"></div>
+            <div class="jenjang-pills" id="jenjangPills"></div>
+          </div>
+
+          <div class="radius-box">
+            <label for="radius-slider">
+              <span>Radius Analisis Terdekat</span>
+              <span id="radius-value" style="color:#38bdf8;">2.0 km</span>
+            </label>
+            <input type="range" id="radius-slider" min="0.5" max="15" step="0.5" value="2" />
+          </div>
+
+          <div id="max-student-highlight" class="highlight-card" title="Klik untuk fokus ke sekolah dengan siswa terbanyak">
+            <div class="highlight-badge">★ SISWA TERBANYAK DI RADIUS</div>
+            <h3>Menunggu data...</h3>
+          </div>
+
+          <div>
+            <div class="nearby-header">
+              <span>Sekolah Sekitar (<span id="nearby-count">0</span>)</span>
+              <span style="font-size:10px; color:#64748b; text-transform:none;">Maks 6 garis terdekat</span>
+            </div>
+            <div id="nearby-school-list" class="school-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FILTER & WILAYAH -->
+      <div id="tab-filter" class="tab-pane">
+        <div class="controls">
+          <div class="control-group">
+            <label for="searchInput">Cari Nama Sekolah / NPSN</label>
+            <input type="text" id="searchInput" placeholder="Ketik nama sekolah atau NPSN..." />
+          </div>
+
+          <div class="control-group">
+            <label for="filterProvinsi">Provinsi</label>
+            <select id="filterProvinsi"><option value="">Semua Provinsi</option></select>
+          </div>
+
+          <div class="control-group">
+            <label for="filterKabupaten">Kabupaten</label>
+            <select id="filterKabupaten"><option value="">Semua Kabupaten</option></select>
+          </div>
+
+          <div class="control-group">
+            <label for="filterJenjang">Jenjang</label>
+            <select id="filterJenjang"><option value="">Semua Jenjang</option></select>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-action btn-reset" id="btnReset">Reset Filter</button>
+            <label for="csvFileInput" class="file-label">Pilih File CSV</label>
+            <input type="file" id="csvFileInput" accept=".csv,.txt" />
+          </div>
+
+          <section class="area-card" aria-live="polite" style="margin-top:4px;">
+            <div class="highlight-badge">★ KECAMATAN TERPADAT</div>
+            <div class="section-title">Kecamatan dengan sekolah terbanyak</div>
+            <div id="areaSummary">Menunggu data sekolah…</div>
+            <div id="areaRanking"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 3: DETAIL SEKOLAH -->
+      <div id="tab-detail" class="tab-pane">
+        <div id="school-detail-content">
+          <div class="detail-empty">
+            Klik salah satu ikon sekolah pada peta untuk melihat informasi lengkap mengenai sekolah, jumlah siswa, dan lokasi administratifnya.
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script>
+    // 1. Inisialisasi Peta & Basemap
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    });
+
+    const googleSat = L.tileLayer('https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+      maxZoom: 18,
+      attribution: '&copy; Google Satellite'
+    });
+
+    const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    });
+
+    const map = L.map('map', {
+      center: [-3.5, 128.0],
+      zoom: 5,
+      layers: [osm]
+    });
+
+    L.control.layers(
+      { 'OpenStreetMap': osm, 'Dark Matter': cartoDark, 'Google Satellite': googleSat },
+      {},
+      { position: 'topright' }
+    ).addTo(map);
+
+    // 2. Layer Analisis Radius, Cluster Group & ikon sekolah
+    const analysisLayer = L.layerGroup().addTo(map);
+    const markersCluster = L.markerClusterGroup({ chunkedLoading: true });
+    map.addLayer(markersCluster);
+
+    const jenjangColors = {
+      'SD': '#ef4444',
+      'SMP': '#3b82f6',
+      'SMA': '#10b981',
+      'SMK': '#8b5cf6',
+      'SLB': '#ec4899'
+    };
+
+    function getMarkerColor(jenjang) {
+      const key = (jenjang || '').toUpperCase().trim();
+      return jenjangColors[key] || '#e5b636';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Rumus Haversine (Jarak dalam km)
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function createSchoolIcon(school, isMax = false, isSelected = false) {
+      const color = isMax ? '#ea580c' : getMarkerColor(school.jenjang);
+      const iconSizePx = isMax ? 20 : 17;
+      const svgBuilding = `
+        <svg width="${iconSizePx}" height="${iconSizePx}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 22v-4a2 2 0 1 0-4 0v4"/>
+          <path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/>
+          <path d="M18 5v17"/>
+          <path d="m4 6 8-4 8 4"/>
+          <path d="M6 5v17"/>
+          <circle cx="12" cy="9" r="2"/>
+        </svg>
+      `;
+
+      const showLabel = isMax || isSelected;
+      const html = `
+        <div class="school-marker-wrap ${isMax ? 'has-badge' : ''}" title="${escapeHtml(school.nama || 'Sekolah')}">
+          ${isMax ? '<div class="marker-badge-max">★ TERBANYAK</div>' : ''}
+          <div class="school-marker-circle ${isMax ? 'is-max' : ''} ${isSelected ? 'is-selected' : ''}" style="background:${color}">
+            ${svgBuilding}
+          </div>
+          ${showLabel ? `<div class="marker-label ${isMax ? 'is-max' : ''}">${escapeHtml(school.nama)} • <strong>${school.siswa.toLocaleString('id-ID')} siswa</strong></div>` : ''}
+        </div>
+      `;
+
+      return L.divIcon({
+        className: 'school-div-icon',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+        popupAnchor: [0, isMax ? -26 : -18],
+        html
+      });
+    }
+
+    function parseCoord(val) {
+      if (val === null || val === undefined) return NaN;
+      return parseFloat(String(val).trim().replace(',', '.'));
+    }
+
+    let allSchools = [];
+    let selectedSchool = null;
+    let currentMaxSchool = null;
+    let currentNearbyCount = 0;
+    let currentFiltered = [];
+    let radiusKm = 2.0;
+    let showLines = true;
+    let markerById = new Map();
+    let prevHighlightedIds = new Set();
+
+    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        p.classList.toggle('active', p.id === 'tab-' + tabName);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Render Distribusi Jenjang Bar
+    function renderJenjangDistribution(filtered) {
+      const counts = {};
+      filtered.forEach(s => {
+        const j = (s.jenjang || 'LAINNYA').toUpperCase().trim();
+        counts[j] = (counts[j] || 0) + 1;
+      });
+
+      const order = ['SD', 'SMP', 'SMA', 'SMK', 'SLB'];
+      const keys = Object.keys(counts).sort((a, b) => {
+        const ia = order.indexOf(a), ib = order.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return counts[b] - counts[a];
+      });
+
+      const total = filtered.length || 1;
+      document.getElementById('jenjangDistTotal').textContent = `${filtered.length.toLocaleString('id-ID')} unit`;
+
+      document.getElementById('jenjangBar').innerHTML = keys.map(k => {
+        const pct = ((counts[k] / total) * 100).toFixed(2);
+        return `<div class="jenjang-bar-seg" style="width:${pct}%; background:${getMarkerColor(k)};" title="${k}: ${counts[k].toLocaleString('id-ID')}"></div>`;
+      }).join('');
+
+      document.getElementById('jenjangPills').innerHTML = keys.map(k => `
+        <span class="jenjang-mini-pill">
+          <i class="jenjang-mini-dot" style="background:${getMarkerColor(k)}"></i>
+          ${escapeHtml(k)}: <strong>${counts[k].toLocaleString('id-ID')}</strong>
+        </span>
+      `).join('');
+    }
+
+    // Render detail sekolah di tab Detail
+    function renderDetailTab(school) {
+      const container = document.getElementById('school-detail-content');
+      if (!school) {
+        container.innerHTML = `
+          <div class="detail-empty">
+            Klik salah satu ikon sekolah pada peta untuk melihat informasi lengkap mengenai sekolah, jumlah siswa, dan lokasi administratifnya.
+          </div>
+        `;
+        return;
+      }
+
+      const color = getMarkerColor(school.jenjang);
+      const wilayahParts = [school.desa, school.kecamatan, school.kabupaten, school.provinsi].filter(Boolean);
+      const maxSchool = currentMaxSchool || school;
+      const diffFromMax = maxSchool.siswa - school.siswa;
+
+      container.innerHTML = `
+        <div class="detail-card">
+          <div class="detail-badges">
+            <span class="jenjang-pill" style="background:${color}">${escapeHtml(school.jenjang || 'Sekolah')}</span>
+            ${school.statusRpjmn ? `<span class="rpjmn-pill">${escapeHtml(school.statusRpjmn)}</span>` : ''}
+          </div>
+          <h2>${escapeHtml(school.nama || '-')}</h2>
+          <p>${escapeHtml(wilayahParts.join(', ') || 'Wilayah tidak diketahui')}</p>
+
+          <div class="detail-grid">
+            <div class="detail-box highlight">
+              <span>Jumlah Siswa</span>
+              <strong>${school.siswa.toLocaleString('id-ID')} Siswa</strong>
+            </div>
+            <div class="detail-box">
+              <span>NPSN</span>
+              <strong>${escapeHtml(school.npsn || '-')}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Desa / Kelurahan</span>
+              <strong>${escapeHtml(school.desa || '-')}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Kecamatan</span>
+              <strong>${escapeHtml(school.kecamatan || '-')}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Kabupaten</span>
+              <strong>${escapeHtml(school.kabupaten || '-')}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Provinsi</span>
+              <strong>${escapeHtml(school.provinsi || '-')}</strong>
+            </div>
+          </div>
+
+          <div class="detail-box" style="margin-top:10px;">
+            <span>Koordinat (Lintang, Bujur)</span>
+            <strong>${school.lat}, ${school.lng}</strong>
+          </div>
+
+          <div style="margin-top:12px; padding:11px 12px; background:#1e293b; border:1px solid #334155; border-radius:8px; font-size:12px; line-height:1.5; color:#cbd5e1;">
+            Dalam area analisis terdapat <strong>${currentNearbyCount} sekolah</strong>.
+            ${school.id === maxSchool.id
+              ? `<span style="color:#fbbf24; font-weight:600;">Sekolah ini memiliki jumlah siswa terbanyak di area terdekat.</span>`
+              : `Sekolah terdekat dengan siswa terbanyak adalah <strong>${escapeHtml(maxSchool.nama)}</strong> (${maxSchool.siswa.toLocaleString('id-ID')} siswa, selisih +${diffFromMax.toLocaleString('id-ID')} siswa).`
+            }
+          </div>
+
+          <button type="button" class="detail-focus-btn" id="btnFocusSelected">
+            Fokus ke Lokasi di Peta
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btnFocusSelected').addEventListener('click', () => {
+        map.setView([school.lat, school.lng], 15);
+      });
+    }
+
+    window.openSchoolDetailFromPopup = function() {
+      if (selectedSchool) {
+        renderDetailTab(selectedSchool);
+        switchTab('detail');
+      }
+    };
+
+    // 3. Parsing CSV
+    function processCSVText(csvText, sourceName) {
+      const statusBox = document.getElementById('statusBox');
+
+      Papa.parse(csvText, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          let skippedInvalid = 0;
+          allSchools = [];
+          selectedSchool = null;
+
+          results.data.forEach((row, idx) => {
+            const lat = parseCoord(row['Lintang']);
+            const lng = parseCoord(row['Bujur']);
+
+            // Filter koordinat kosong atau anomali di luar wilayah Indonesia
+            if (isNaN(lat) || isNaN(lng) || lng < 90 || lng > 145 || lat < -12 || lat > 7) {
+              skippedInvalid++;
+              return;
+            }
+
+            allSchools.push({
+              id: idx + 1,
+              provinsi: (row['Provinsi'] || '').trim(),
+              kabupaten: (row['Kabupaten'] || '').trim(),
+              kecamatan: (row['Kecamatan'] || '').trim(),
+              desa: (row['Desa / Kelurahan'] || '').trim(),
+              npsn: (row['NPSN'] || '').trim(),
+              nama: (row['Nama sekolah'] || '').trim(),
+              jenjang: (row['Jenjang'] || '').trim(),
+              statusRpjmn: (row['Status RPJMN'] || '').trim(),
+              siswa: parseInt(String(row['Jumlah siswa'] || '0').replace(/\D/g, ''), 10) || 0,
+              lat,
+              lng
+            });
+          });
+
+          populateFilters();
+          renderDetailTab(null);
+          renderMarkers(true);
+
+          statusBox.className = 'ok';
+          statusBox.textContent = `Berhasil memuat ${allSchools.length.toLocaleString('id-ID')} sekolah (${sourceName})` +
+            (skippedInvalid > 0 ? ` • ${skippedInvalid} koordinat tidak valid dilewati.` : '');
+        },
+        error: function(err) {
+          statusBox.className = 'err';
+          statusBox.textContent = 'Gagal membaca CSV: ' + err.message;
+        }
+      });
+    }
+
+    // 4. Populate Dropdown Filter
+    function populateFilters() {
+      const provSet = [...new Set(allSchools.map(s => s.provinsi).filter(Boolean))].sort();
+      const jenjangSet = [...new Set(allSchools.map(s => s.jenjang).filter(Boolean))].sort();
+
+      const provSel = document.getElementById('filterProvinsi');
+      provSel.innerHTML = '<option value="">Semua Provinsi</option>' +
+        provSet.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+
+      const jenjangSel = document.getElementById('filterJenjang');
+      jenjangSel.innerHTML = '<option value="">Semua Jenjang</option>' +
+        jenjangSet.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
+
+      updateKabupatenOptions();
+    }
+
+    function updateKabupatenOptions() {
+      const selectedProv = document.getElementById('filterProvinsi').value;
+      const filtered = selectedProv
+        ? allSchools.filter(s => s.provinsi === selectedProv)
+        : allSchools;
+
+      const kabSet = [...new Set(filtered.map(s => s.kabupaten).filter(Boolean))].sort();
+      const kabSel = document.getElementById('filterKabupaten');
+      kabSel.innerHTML = '<option value="">Semua Kabupaten</option>' +
+        kabSet.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+    }
+
+    // 5. Render Titik, Analisis Radius & Popup
+    function updateAnalysis() {
+      analysisLayer.clearLayers();
+      const highlightEl = document.getElementById('max-student-highlight');
+      const countEl = document.getElementById('nearby-count');
+      const listEl = document.getElementById('nearby-school-list');
+
+      // Reset ikon marker yang sebelumnya di-highlight
+      prevHighlightedIds.forEach(id => {
+        const entry = markerById.get(id);
+        if (entry) {
+          entry.marker.setIcon(createSchoolIcon(entry.school, false, false));
+          entry.marker.setZIndexOffset(0);
+        }
+      });
+      prevHighlightedIds.clear();
+
+      if (!currentFiltered.length) {
+        currentMaxSchool = null;
+        currentNearbyCount = 0;
+        highlightEl.innerHTML = `
+          <div class="highlight-badge">★ SISWA TERBANYAK DI RADIUS</div>
+          <h3>Tidak ada sekolah</h3>
+          <div class="highlight-sub">Ubah filter untuk melihat analisis radius sekolah.</div>
+        `;
+        countEl.textContent = '0';
+        listEl.innerHTML = '';
+        renderDetailTab(null);
+        return;
+      }
+
+      const bounds = map.getBounds();
+      const currentZoom = map.getZoom();
+      const isZoomedIn = currentZoom >= 9;
+      const inView = isZoomedIn
+        ? currentFiltered.filter(s => bounds.contains([s.lat, s.lng]))
+        : [];
+
+      // Jika belum ada sekolah terpilih, tidak masuk filter, atau di luar viewport saat zoom in -> pilih siswa terbanyak di area terlihat
+      if (!selectedSchool || !currentFiltered.some(s => s.id === selectedSchool.id)) {
+        const pool = inView.length > 0 ? inView : currentFiltered;
+        selectedSchool = pool.reduce((best, s) => (s.siswa > best.siswa ? s : best), pool[0]);
+      } else if (isZoomedIn && inView.length > 0 && !bounds.contains([selectedSchool.lat, selectedSchool.lng])) {
+        selectedSchool = inView.reduce((best, s) => (s.siswa > best.siswa ? s : best), inView[0]);
+      }
+
+      const centerSchool = selectedSchool;
+
+      // Hitung sekolah dalam radius dari titik pusat
+      const withDistance = currentFiltered.map(s => ({
+        ...s,
+        distance: getDistanceKm(centerSchool.lat, centerSchool.lng, s.lat, s.lng)
+      }));
+
+      const nearby = withDistance
+        .filter(s => s.distance <= radiusKm)
+        .sort((a, b) => b.siswa - a.siswa);
+
+      const inViewWithDist = isZoomedIn
+        ? withDistance.filter(s => bounds.contains([s.lat, s.lng])).sort((a, b) => b.siswa - a.siswa)
+        : [];
+
+      const analysisPool = nearby.length > 1 ? nearby : (inViewWithDist.length > 1 ? inViewWithDist : nearby);
+      const maxSchool = analysisPool.length > 0 ? analysisPool[0] : { ...centerSchool, distance: 0 };
+      currentMaxSchool = maxSchool;
+      currentNearbyCount = analysisPool.length;
+
+      if (showLines) {
+        // Gambar lingkaran radius
+        L.circle([centerSchool.lat, centerSchool.lng], {
+          radius: radiusKm * 1000,
+          color: '#38bdf8',
+          fillColor: '#38bdf8',
+          fillOpacity: 0.08,
+          weight: 1.5,
+          dashArray: '6, 6'
+        }).addTo(analysisLayer);
+
+        // Gambar jalur garis ke maks 6 sekolah terdekat di sekitarnya (+ sekolah siswa terbanyak)
+        const neighborSource = (isZoomedIn && inViewWithDist.length > 1) ? inViewWithDist : nearby;
+        const closestNeighbors = neighborSource
+          .filter(s => s.id !== centerSchool.id)
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, 6);
+        if (maxSchool.id !== centerSchool.id && !closestNeighbors.some(s => s.id === maxSchool.id)) {
+          closestNeighbors.push(maxSchool);
+        }
+
+        const showPermanentDist = currentZoom >= 11;
+        closestNeighbors.forEach(s => {
+          const isMaxLine = s.id === maxSchool.id;
+          const line = L.polyline([[centerSchool.lat, centerSchool.lng], [s.lat, s.lng]], {
+            color: isMaxLine ? '#f59e0b' : '#0284c7',
+            weight: isMaxLine ? 3 : 2,
+            opacity: isMaxLine ? 0.95 : 0.78,
+            dashArray: isMaxLine ? '' : '5, 5'
+          }).addTo(analysisLayer);
+
+          line.bindTooltip(`${s.distance.toFixed(2)} km`, {
+            permanent: showPermanentDist,
+            direction: 'center',
+            className: `line-dist-tooltip ${isMaxLine ? 'is-max' : ''}`
+          });
+        });
+      }
+
+      // Highlight marker pusat & marker siswa terbanyak
+      const idsToUpdate = new Set([centerSchool.id, maxSchool.id]);
+      idsToUpdate.forEach(id => {
+        const entry = markerById.get(id);
+        if (entry) {
+          const isMax = id === maxSchool.id;
+          const isSel = id === centerSchool.id;
+          entry.marker.setIcon(createSchoolIcon(entry.school, isMax, isSel));
+          entry.marker.setZIndexOffset(isMax ? 1000 : 500);
+          prevHighlightedIds.add(id);
+        }
+      });
+
+      // Update Highlight Card di sidebar
+      const distText = maxSchool.id === centerSchool.id
+        ? 'Titik pusat analisis saat ini'
+        : `Jarak <strong>${maxSchool.distance.toFixed(2)} km</strong> dari ${escapeHtml(centerSchool.nama)}`;
+
+      highlightEl.innerHTML = `
+        <div class="highlight-badge">★ SISWA TERBANYAK DI RADIUS ${radiusKm.toFixed(1)} KM</div>
+        <h3>${escapeHtml(maxSchool.nama)}</h3>
+        <div class="highlight-stat">${maxSchool.siswa.toLocaleString('id-ID')} <span style="font-size:13px; font-weight:600; color:#e2e8f0;">Siswa</span></div>
+        <div class="highlight-sub">
+          ${distText} • Jenjang ${escapeHtml(maxSchool.jenjang || '-')}
+        </div>
+      `;
+      highlightEl.onclick = () => selectSchoolById(maxSchool.id, true);
+
+      // Render Daftar Sekolah dalam Radius / Area Terlihat
+      countEl.textContent = analysisPool.length.toLocaleString('id-ID');
+      listEl.innerHTML = analysisPool.map((s, idx) => `
+        <div class="school-item ${s.id === maxSchool.id ? 'is-max' : ''} ${s.id === centerSchool.id ? 'is-selected' : ''}" onclick="selectSchoolById(${s.id}, true)">
+          <div class="school-item-header">
+            <div class="school-name">#${idx + 1} ${escapeHtml(s.nama)}</div>
+            <div class="student-pill">${s.siswa.toLocaleString('id-ID')} siswa</div>
+          </div>
+          <div class="school-meta">
+            <span>${escapeHtml(s.jenjang || '-')} • ${escapeHtml(s.kecamatan || s.kabupaten || '-')}</span>
+            <span>${s.distance === 0 ? 'Titik Pusat' : s.distance.toFixed(2) + ' km'}</span>
+          </div>
+        </div>
+      `).join('');
+
+      renderDetailTab(centerSchool);
+    }
+
+    window.selectSchoolById = function(id, panTo = false) {
+      const target = currentFiltered.find(s => s.id === Number(id));
+      if (!target) return;
+      selectedSchool = target;
+      updateAnalysis();
+
+      const entry = markerById.get(target.id);
+      if (panTo) {
+        if (entry) {
+          markersCluster.zoomToShowLayer(entry.marker, () => {
+            entry.marker.openPopup();
+          });
+        } else {
+          map.panTo([target.lat, target.lng]);
+        }
+      }
+    };
+
+    function updateFilterBadge(query, prov, kab, jenjang) {
+      const hasFilter = Boolean(query || prov || kab || jenjang);
+      document.getElementById('activeFilterPill').classList.toggle('visible', hasFilter);
+    }
+
+    function renderMarkers(fitBounds = false) {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const prov = document.getElementById('filterProvinsi').value;
+      const kab = document.getElementById('filterKabupaten').value;
+      const jenjang = document.getElementById('filterJenjang').value;
+
+      updateFilterBadge(query, prov, kab, jenjang);
+
+      const filtered = allSchools.filter(s => {
+        if (prov && s.provinsi !== prov) return false;
+        if (kab && s.kabupaten !== kab) return false;
+        if (jenjang && s.jenjang !== jenjang) return false;
+        if (query && !s.nama.toLowerCase().includes(query) && !s.npsn.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      currentFiltered = filtered;
+      markersCluster.clearLayers();
+      markerById.clear();
+      prevHighlightedIds.clear();
+      let totalSiswa = 0;
+
+      const markers = filtered.map(s => {
+        totalSiswa += s.siswa;
+        const marker = L.marker([s.lat, s.lng], {
+          icon: createSchoolIcon(s, false, false),
+          title: s.nama || 'Sekolah'
+        });
+
+        marker.bindPopup(`
+          <div style="min-width:245px">
+            <div class="popup-header-meta">${escapeHtml(s.jenjang || '-')} • NPSN ${escapeHtml(s.npsn || '-')}</div>
+            <div class="popup-title">${escapeHtml(s.nama || '-')}</div>
+            <div class="popup-stat-bar">
+              <span>Jumlah Siswa</span>
+              <strong>${s.siswa.toLocaleString('id-ID')} Siswa</strong>
+            </div>
+            <table class="popup-table">
+              <tr><td>Status RPJMN</td><td>: ${escapeHtml(s.statusRpjmn || '-')}</td></tr>
+              <tr><td>Desa / Kel.</td><td>: ${escapeHtml(s.desa || '-')}</td></tr>
+              <tr><td>Kecamatan</td><td>: ${escapeHtml(s.kecamatan || '-')}</td></tr>
+              <tr><td>Kabupaten</td><td>: ${escapeHtml(s.kabupaten || '-')}</td></tr>
+              <tr><td>Provinsi</td><td>: ${escapeHtml(s.provinsi || '-')}</td></tr>
+              <tr><td>Koordinat</td><td>: ${s.lat}, ${s.lng}</td></tr>
+            </table>
+            <div class="popup-actions">
+              <button type="button" class="popup-detail-btn" onclick="openSchoolDetailFromPopup()">Buka di Tab Detail</button>
+            </div>
+          </div>
+        `, { autoPanPaddingTopLeft: L.point(16, 68), autoPanPaddingBottomRight: L.point(16, 16) });
+
+        marker.on('click', () => {
+          selectedSchool = s;
+          updateAnalysis();
+        });
+
+        markerById.set(s.id, { marker, school: s });
+        return marker;
+      });
+
+      markersCluster.addLayers(markers);
+
+      document.getElementById('statSekolah').textContent = filtered.length.toLocaleString('id-ID');
+      document.getElementById('statSiswa').textContent = totalSiswa.toLocaleString('id-ID');
+      renderJenjangDistribution(filtered);
+      renderAreaRanking(filtered, markers);
+      updateAnalysis();
+
+      if (fitBounds && markers.length > 0) {
+        map.fitBounds(markersCluster.getBounds(), { padding: [36, 36] });
+      }
+    }
+
+    function renderAreaRanking(filtered, markers) {
+      const groups = new Map();
+      filtered.forEach(s => {
+        const area = s.kecamatan || s.kabupaten || 'Wilayah tidak diketahui';
+        const key = `${area}||${s.kabupaten}||${s.provinsi}`;
+        if (!groups.has(key)) groups.set(key, { area, kabupaten: s.kabupaten, provinsi: s.provinsi, schools: [] });
+        groups.get(key).schools.push(s);
+      });
+
+      const ranked = [...groups.values()]
+        .sort((a, b) => b.schools.length - a.schools.length || a.area.localeCompare(b.area))
+        .slice(0, 5);
+      const summary = document.getElementById('areaSummary');
+      const container = document.getElementById('areaRanking');
+
+      if (!ranked.length) {
+        summary.textContent = 'Tidak ada area pada filter ini.';
+        container.innerHTML = '';
+        return;
+      }
+
+      const maxCount = ranked[0].schools.length || 1;
+      summary.textContent = `Top 5 dari ${groups.size.toLocaleString('id-ID')} kecamatan pada hasil filter. Klik untuk fokus lokasi.`;
+      container.innerHTML = ranked.map((g, i) => {
+        const pct = Math.round((g.schools.length / maxCount) * 100);
+        return `
+          <button class="area-row ${i === 0 ? 'is-top' : ''}" type="button" data-area-index="${i}">
+            <div class="area-row-top">
+              <span class="area-rank">${i + 1}</span>
+              <span class="area-name" title="${escapeHtml(g.area)}, ${escapeHtml(g.kabupaten)}">
+                ${escapeHtml(g.area)}
+                <small class="area-sub">${escapeHtml(g.kabupaten || g.provinsi || '')}</small>
+              </span>
+              <span class="area-count">${g.schools.length} sekolah</span>
+            </div>
+            <div class="area-bar-track">
+              <div class="area-bar-fill" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.area-row').forEach((button, index) => {
+        button.addEventListener('click', () => {
+          const schools = ranked[index].schools;
+          const topInArea = schools.reduce((best, s) => (s.siswa > best.siswa ? s : best), schools[0]);
+          selectedSchool = topInArea;
+          updateAnalysis();
+
+          const bounds = L.latLngBounds(schools.map(s => [s.lat, s.lng]));
+          map.fitBounds(bounds, { padding: [42, 42], maxZoom: 13 });
+          if (schools.length === 1) {
+            const entry = markerById.get(topInArea.id);
+            if (entry) markersCluster.zoomToShowLayer(entry.marker, () => entry.marker.openPopup());
+          }
+        });
+      });
+    }
+
+    // Event Listeners
+    let viewUpdateTimer = null;
+    map.on('moveend zoomend', () => {
+      if (!currentFiltered.length) return;
+      clearTimeout(viewUpdateTimer);
+      viewUpdateTimer = setTimeout(() => updateAnalysis(), 90);
+    });
+
+    document.getElementById('radius-slider').addEventListener('input', function() {
+      radiusKm = parseFloat(this.value);
+      document.getElementById('radius-value').textContent = radiusKm.toFixed(1) + ' km';
+      updateAnalysis();
+    });
+
+    document.getElementById('btnToggleLines').addEventListener('click', function() {
+      showLines = !showLines;
+      this.classList.toggle('is-off', !showLines);
+      document.getElementById('toggleLinesText').textContent = showLines ? 'Garis: Aktif' : 'Garis: Nonaktif';
+      updateAnalysis();
+    });
+
+    document.getElementById('filterProvinsi').addEventListener('change', () => {
+      updateKabupatenOptions();
+      renderMarkers(true);
+    });
+    document.getElementById('filterKabupaten').addEventListener('change', () => renderMarkers(true));
+    document.getElementById('filterJenjang').addEventListener('change', () => renderMarkers(true));
+    document.getElementById('searchInput').addEventListener('input', () => renderMarkers(false));
+
+    function resetAllFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterProvinsi').value = '';
+      updateKabupatenOptions();
+      document.getElementById('filterJenjang').value = '';
+      renderMarkers(true);
+    }
+
+    document.getElementById('btnReset').addEventListener('click', resetAllFilters);
+    document.getElementById('activeFilterPill').addEventListener('click', resetAllFilters);
+
+    document.getElementById('btnFitBounds').addEventListener('click', () => {
+      if (currentFiltered.length > 0 && markersCluster.getBounds().isValid()) {
+        map.fitBounds(markersCluster.getBounds(), { padding: [36, 36] });
+      } else {
+        map.setView([-3.5, 128.0], 5);
+      }
+    });
+
+    document.getElementById('csvFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => processCSVText(ev.target.result, file.name);
+      reader.readAsText(file);
+    });
+
+    // Auto-fetch CSV di folder yang sama
+    fetch('./Data sekolah kabupaten tertinggal.csv')
+      .then(res => {
+        if (!res.ok) throw new Error('File CSV tidak ditemukan di folder yang sama');
+        return res.text();
+      })
+      .then(text => processCSVText(text, 'Data sekolah kabupaten tertinggal.csv'))
+      .catch(() => {
+        const statusBox = document.getElementById('statusBox');
+        statusBox.className = '';
+        statusBox.textContent = 'Klik tombol "Pilih File CSV" untuk memuat data sekolah.';
+      });
+  </script>
+</body>
+</html>
