@@ -29,7 +29,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { display: flex; height: 100vh; overflow: hidden; background: var(--bg-base); color: var(--text-main); }
+    body { display: flex; height: 100vh; height: 100dvh; overflow: hidden; background: var(--bg-base); color: var(--text-main); }
 
     /* Map Area (Left) */
     #map-container { position: relative; flex: 1; height: 100%; min-width: 0; }
@@ -451,19 +451,72 @@
     }
     .leaflet-control-layers-expanded { padding: 8px 12px !important; font-size: 12.5px; }
 
-    /* Responsive */
-    @media (max-width: 768px) {
-      #sidebar { width: min(46vw, 400px); }
-      .sidebar-content { padding: 13px; }
-      .stat-card strong { font-size: 18px; }
-      .map-legend { display: none; }
+    /* Mobile Sheet Toggle (hidden on desktop) */
+    .mobile-sheet-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
     }
-    @media (max-width: 540px) {
+    .mobile-sheet-grip {
+      width: 36px; height: 4px; border-radius: 99px; background: var(--border-light);
+    }
+    .mobile-sheet-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px;
+      cursor: pointer;
+    }
+
+    /* Responsive (Tablet & Mobile) */
+    @media (max-width: 900px) {
+      #sidebar { width: 340px; }
+    }
+    @media (max-width: 768px) {
       body { flex-direction: column; }
-      #map-container { height: 50vh; min-height: 250px; flex: none; }
-      #sidebar { width: 100%; height: 50vh; border-left: none; border-top: 1px solid var(--border); }
-      .map-toolbar { left: 52px; top: 12px; }
-      .map-btn { padding: 7px 10px; font-size: 11.5px; }
+      #map-container {
+        width: 100%; height: 46vh; height: 46dvh; min-height: 200px; flex: none;
+        transition: height 0.25s ease;
+      }
+      #sidebar {
+        width: 100%; height: 54vh; height: 54dvh;
+        border-left: none; border-top: 1px solid var(--border);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+        transition: height 0.25s ease;
+      }
+      body.mobile-panel-expanded #map-container { height: 22vh; height: 22dvh; min-height: 130px; }
+      body.mobile-panel-expanded #sidebar { height: 78vh; height: 78dvh; }
+
+      .mobile-sheet-bar { display: flex; }
+      .header { padding: 10px 14px; }
+      .header h1 { font-size: 15.5px; }
+      .header p { display: none; }
+      .tab-btn { padding: 9px 4px; font-size: 12px; }
+      .sidebar-content { padding: 12px 14px 18px; }
+      .stat-card { padding: 9px 11px; }
+      .stat-card strong { font-size: 18px; }
+      .highlight-stat { font-size: 20px; }
+      .school-list { max-height: none; overflow-y: visible; }
+      select, input[type="text"] { font-size: 16px; padding: 9px 10px; }
+
+      .map-toolbar { left: 50px; right: 54px; top: 10px; gap: 6px; }
+      .map-btn { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+      .map-legend {
+        bottom: 8px; left: 8px; padding: 5px 8px; gap: 6px 10px;
+        font-size: 10px; max-width: calc(100% - 16px);
+      }
+      .leaflet-popup-content { margin: 11px; font-size: 12px; }
+    }
+    @media (max-width: 420px) {
+      .map-btn { padding: 6px 8px; font-size: 11px; }
+      .legend-sep { display: none; }
+      .detail-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -498,8 +551,13 @@
     <main id="map"></main>
   </div>
 
-  <!-- Sidebar (Right) -->
+  <!-- Sidebar (Right / Bottom Sheet on Mobile) -->
   <aside id="sidebar">
+    <div class="mobile-sheet-bar" id="mobileSheetBar" title="Perluas atau perkecil panel">
+      <span style="width:68px;"></span>
+      <span class="mobile-sheet-grip"></span>
+      <button type="button" class="mobile-sheet-btn" id="mobileSheetBtn">Perluas ▲</button>
+    </div>
     <div class="header">
       <div class="header-top">
         <div class="eyebrow">Peta Pendidikan Indonesia</div>
@@ -1295,6 +1353,12 @@
 
     document.getElementById('btnReset').addEventListener('click', resetAllFilters);
     document.getElementById('activeFilterPill').addEventListener('click', resetAllFilters);
+
+    document.getElementById('mobileSheetBar').addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('mobile-panel-expanded');
+      document.getElementById('mobileSheetBtn').textContent = expanded ? 'Lihat Peta ▼' : 'Perluas ▲';
+      setTimeout(() => map.invalidateSize(), 270);
+    });
 
     document.getElementById('btnFitBounds').addEventListener('click', () => {
       if (currentFiltered.length > 0 && markersCluster.getBounds().isValid()) {
