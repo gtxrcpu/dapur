@@ -196,6 +196,73 @@
     }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
+    /* Kitchen Recommendation Card */
+    .kitchen-card {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      border: 1px solid #10b981; border-radius: 12px; padding: 14px 15px;
+      cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+      box-shadow: 0 4px 18px rgba(6, 78, 59, 0.3);
+    }
+    .kitchen-card.is-sentral {
+      background: linear-gradient(135deg, #78350f 0%, #0f172a 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 4px 18px rgba(120, 53, 15, 0.3);
+    }
+    .kitchen-card.is-multi {
+      background: linear-gradient(135deg, #7f1d1d 0%, #0f172a 100%);
+      border-color: #ef4444;
+      box-shadow: 0 4px 18px rgba(127, 29, 29, 0.3);
+    }
+    .kitchen-card:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .kitchen-badge {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 3px 8px; border-radius: 99px; margin-bottom: 7px; letter-spacing: 0.03em;
+      background: #10b981; color: #052e16;
+    }
+    .kitchen-card.is-sentral .kitchen-badge { background: #f59e0b; color: #0f172a; }
+    .kitchen-card.is-multi .kitchen-badge { background: #ef4444; color: #fff; }
+    .kitchen-title { font-size: 14.5px; font-weight: 700; color: #fff; line-height: 1.35; }
+    .kitchen-stat { font-size: 22px; font-weight: 800; color: #34d399; margin: 4px 0; }
+    .kitchen-card.is-sentral .kitchen-stat { color: #fbbf24; }
+    .kitchen-card.is-multi .kitchen-stat { color: #fca5a5; }
+    .kitchen-bar-track {
+      width: 100%; height: 7px; background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 7px 0 6px;
+    }
+    .kitchen-bar-fill { height: 100%; border-radius: 99px; background: #10b981; transition: width 0.3s ease; }
+    .kitchen-card.is-sentral .kitchen-bar-fill { background: #f59e0b; }
+    .kitchen-card.is-multi .kitchen-bar-fill { background: #ef4444; }
+    .kitchen-sub { font-size: 11.5px; color: var(--text-soft); line-height: 1.45; }
+
+    /* Kitchen Marker on Map */
+    .kitchen-marker-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      transform: translate(-50%, -65%); pointer-events: auto; cursor: pointer;
+    }
+    .kitchen-marker-pin {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 2.5px solid #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      background: #10b981;
+    }
+    .kitchen-marker-pin.is-sentral { background: #f59e0b; }
+    .kitchen-marker-pin.is-multi { background: #ef4444; }
+    .kitchen-marker-tag {
+      margin-top: 3px; background: rgba(15, 23, 42, 0.95); color: #34d399;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid #10b981; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+    .kitchen-marker-tag.is-sentral { color: #fbbf24; border-color: #f59e0b; }
+    .kitchen-marker-tag.is-multi { color: #fca5a5; border-color: #ef4444; }
+
+    .cum-pill {
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .cum-pill.is-sentral { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .cum-pill.is-multi { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
     /* Highlight Max Student Card */
     .highlight-card {
       background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
@@ -546,6 +613,7 @@
       <span class="legend-item"><i class="legend-dot" style="background:#ec4899"></i>SLB</span>
       <span class="legend-sep"></span>
       <span class="legend-item" style="color:#fbbf24;">★ Terbanyak</span>
+      <span class="legend-item" style="color:#34d399;">◆ Titik Dapur</span>
     </div>
 
     <main id="map"></main>
@@ -609,6 +677,11 @@
             <input type="range" id="radius-slider" min="0.5" max="15" step="0.5" value="2" />
           </div>
 
+          <div id="kitchen-rec-card" class="kitchen-card" title="Klik untuk fokus ke titik rekomendasi dapur">
+            <div class="kitchen-badge">REKOMENDASI DAPUR</div>
+            <div class="kitchen-title">Menunggu data...</div>
+          </div>
+
           <div id="max-student-highlight" class="highlight-card" title="Klik untuk fokus ke sekolah dengan siswa terbanyak">
             <div class="highlight-badge">★ SISWA TERBANYAK DI RADIUS</div>
             <h3>Menunggu data...</h3>
@@ -616,8 +689,8 @@
 
           <div>
             <div class="nearby-header">
-              <span>Sekolah Sekitar (<span id="nearby-count">0</span>)</span>
-              <span style="font-size:10px; color:#64748b; text-transform:none;">Maks 6 garis terdekat</span>
+              <span>Kumulatif Sekolah Sekitar (<span id="nearby-count">0</span>)</span>
+              <span style="font-size:10px; color:#64748b; text-transform:none;">Urut jarak terdekat</span>
             </div>
             <div id="nearby-school-list" class="school-list"></div>
           </div>
@@ -627,6 +700,14 @@
       <!-- TAB 2: FILTER & WILAYAH -->
       <div id="tab-filter" class="tab-pane">
         <div class="controls">
+          <div class="control-group">
+            <label for="datasetSelect">Sumber Dataset CSV</label>
+            <select id="datasetSelect">
+              <option value="./Data_Sekolah_3T_Indonesia.csv">Data_Sekolah_3T_Indonesia.csv (3T Indonesia)</option>
+              <option value="./Data sekolah kabupaten tertinggal.csv">Data sekolah kabupaten tertinggal.csv</option>
+            </select>
+          </div>
+
           <div class="control-group">
             <label for="searchInput">Cari Nama Sekolah / NPSN</label>
             <input type="text" id="searchInput" placeholder="Ketik nama sekolah atau NPSN..." />
@@ -1007,9 +1088,74 @@
         kabSet.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
     }
 
+    // Helper Rekomendasi Dapur (Satelit maks 300, Sentral maks 3000 porsi/hari)
+    function getKitchenRecommendation(totalSiswa) {
+      if (totalSiswa <= 300) {
+        const pct = Math.min(100, Math.round((totalSiswa / 300) * 100));
+        return {
+          type: 'satelit',
+          cls: '',
+          badge: 'DAPUR SATELIT (MAKS 300 PORSI)',
+          label: '1x Dapur Satelit',
+          shortTag: 'DAPUR SATELIT',
+          capacityMax: 300,
+          pct,
+          detail: `Kapasitas terpakai ${pct}% (sisa ${(300 - totalSiswa).toLocaleString('id-ID')} porsi/hari)`
+        };
+      }
+      if (totalSiswa <= 3000) {
+        const pct = Math.min(100, Math.round((totalSiswa / 3000) * 100));
+        return {
+          type: 'sentral',
+          cls: 'is-sentral',
+          badge: 'DAPUR SENTRAL (MAKS 3.000 PORSI)',
+          label: '1x Dapur Sentral',
+          shortTag: 'DAPUR SENTRAL',
+          capacityMax: 3000,
+          pct,
+          detail: `Kapasitas terpakai ${pct}% (sisa ${(3000 - totalSiswa).toLocaleString('id-ID')} porsi/hari)`
+        };
+      }
+      const sentralCount = Math.floor(totalSiswa / 3000);
+      const remainder = totalSiswa % 3000;
+      const totalSentral = remainder > 300 ? sentralCount + 1 : sentralCount;
+      const extraSatelit = remainder > 0 && remainder <= 300 ? ' + 1x Dapur Satelit' : '';
+      return {
+        type: 'multi',
+        cls: 'is-multi',
+        badge: 'MULTI-DAPUR (> 3.000 PORSI)',
+        label: `${totalSentral}x Dapur Sentral${extraSatelit}`,
+        shortTag: `${totalSentral}x SENTRAL${extraSatelit ? '+SAT' : ''}`,
+        capacityMax: 3000,
+        pct: 100,
+        detail: `Melebihi 3.000 porsi/hari (+${(totalSiswa - 3000).toLocaleString('id-ID')} porsi berlebih)`
+      };
+    }
+
+    function createKitchenIcon(rec) {
+      const svgKitchen = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+        </svg>
+      `;
+      return L.divIcon({
+        className: 'kitchen-div-icon',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+        popupAnchor: [0, -24],
+        html: `
+          <div class="kitchen-marker-wrap">
+            <div class="kitchen-marker-pin ${rec.cls}">${svgKitchen}</div>
+            <div class="kitchen-marker-tag ${rec.cls}">${rec.shortTag}</div>
+          </div>
+        `
+      });
+    }
+
     // 5. Render Titik, Analisis Radius & Popup
     function updateAnalysis() {
       analysisLayer.clearLayers();
+      const kitchenCardEl = document.getElementById('kitchen-rec-card');
       const highlightEl = document.getElementById('max-student-highlight');
       const countEl = document.getElementById('nearby-count');
       const listEl = document.getElementById('nearby-school-list');
@@ -1027,6 +1173,12 @@
       if (!currentFiltered.length) {
         currentMaxSchool = null;
         currentNearbyCount = 0;
+        kitchenCardEl.className = 'kitchen-card';
+        kitchenCardEl.innerHTML = `
+          <div class="kitchen-badge">REKOMENDASI DAPUR</div>
+          <div class="kitchen-title">Tidak ada sekolah</div>
+          <div class="kitchen-sub">Ubah filter untuk menghitung rekomendasi dapur.</div>
+        `;
         highlightEl.innerHTML = `
           <div class="highlight-badge">★ SISWA TERBANYAK DI RADIUS</div>
           <h3>Tidak ada sekolah</h3>
@@ -1055,7 +1207,7 @@
 
       const centerSchool = selectedSchool;
 
-      // Hitung sekolah dalam radius dari titik pusat
+      // Hitung jarak dari titik pusat
       const withDistance = currentFiltered.map(s => ({
         ...s,
         distance: getDistanceKm(centerSchool.lat, centerSchool.lng, s.lat, s.lng)
@@ -1063,16 +1215,37 @@
 
       const nearby = withDistance
         .filter(s => s.distance <= radiusKm)
-        .sort((a, b) => b.siswa - a.siswa);
+        .sort((a, b) => a.distance - b.distance);
 
       const inViewWithDist = isZoomedIn
-        ? withDistance.filter(s => bounds.contains([s.lat, s.lng])).sort((a, b) => b.siswa - a.siswa)
+        ? withDistance.filter(s => bounds.contains([s.lat, s.lng])).sort((a, b) => a.distance - b.distance)
         : [];
 
       const analysisPool = nearby.length > 1 ? nearby : (inViewWithDist.length > 1 ? inViewWithDist : nearby);
-      const maxSchool = analysisPool.length > 0 ? analysisPool[0] : { ...centerSchool, distance: 0 };
+      const maxSchool = analysisPool.length > 0
+        ? analysisPool.reduce((best, s) => (s.siswa > best.siswa ? s : best), analysisPool[0])
+        : { ...centerSchool, distance: 0 };
+
       currentMaxSchool = maxSchool;
       currentNearbyCount = analysisPool.length;
+
+      // Hitung total kumulatif siswa & centroid titik rekomendasi dapur
+      let totalKumulatif = 0;
+      let weightedLat = 0;
+      let weightedLng = 0;
+      let totalWeight = 0;
+
+      analysisPool.forEach(s => {
+        totalKumulatif += s.siswa;
+        const w = Math.max(1, s.siswa);
+        weightedLat += s.lat * w;
+        weightedLng += s.lng * w;
+        totalWeight += w;
+      });
+
+      const kitchenLat = totalWeight > 0 ? weightedLat / totalWeight : centerSchool.lat;
+      const kitchenLng = totalWeight > 0 ? weightedLng / totalWeight : centerSchool.lng;
+      const rec = getKitchenRecommendation(totalKumulatif);
 
       if (showLines) {
         // Gambar lingkaran radius
@@ -1086,10 +1259,8 @@
         }).addTo(analysisLayer);
 
         // Gambar jalur garis ke maks 6 sekolah terdekat di sekitarnya (+ sekolah siswa terbanyak)
-        const neighborSource = (isZoomedIn && inViewWithDist.length > 1) ? inViewWithDist : nearby;
-        const closestNeighbors = neighborSource
+        const closestNeighbors = analysisPool
           .filter(s => s.id !== centerSchool.id)
-          .sort((a, b) => a.distance - b.distance)
           .slice(0, 6);
         if (maxSchool.id !== centerSchool.id && !closestNeighbors.some(s => s.id === maxSchool.id)) {
           closestNeighbors.push(maxSchool);
@@ -1111,7 +1282,45 @@
             className: `line-dist-tooltip ${isMaxLine ? 'is-max' : ''}`
           });
         });
+
+        // Marker Titik Rekomendasi Dapur (Centroid Berbobot Jumlah Siswa)
+        const kitchenMarker = L.marker([kitchenLat, kitchenLng], {
+          icon: createKitchenIcon(rec),
+          zIndexOffset: 1200
+        }).addTo(analysisLayer);
+
+        kitchenMarker.bindPopup(`
+          <div style="min-width:235px">
+            <div class="popup-header-meta">${rec.badge}</div>
+            <div class="popup-title">Titik Rekomendasi: ${rec.label}</div>
+            <div class="popup-stat-bar">
+              <span>Kumulatif ${analysisPool.length} Sekolah</span>
+              <strong>${totalKumulatif.toLocaleString('id-ID')} Porsi/Hari</strong>
+            </div>
+            <table class="popup-table">
+              <tr><td>Status</td><td>: ${rec.detail}</td></tr>
+              <tr><td>Pusat Area</td><td>: ${escapeHtml(centerSchool.kecamatan || centerSchool.kabupaten || centerSchool.nama)}</td></tr>
+              <tr><td>Koordinat</td><td>: ${kitchenLat.toFixed(5)}, ${kitchenLng.toFixed(5)}</td></tr>
+            </table>
+          </div>
+        `, { autoPanPaddingTopLeft: L.point(16, 68), autoPanPaddingBottomRight: L.point(16, 16) });
       }
+
+      // Update Kartu Rekomendasi Dapur di sidebar
+      kitchenCardEl.className = `kitchen-card ${rec.cls}`;
+      kitchenCardEl.innerHTML = `
+        <div class="kitchen-badge">${rec.badge}</div>
+        <div class="kitchen-title">Rekomendasi: ${rec.label}</div>
+        <div class="kitchen-stat">${totalKumulatif.toLocaleString('id-ID')} <span style="font-size:12.5px; font-weight:600; color:#e2e8f0;">Porsi / Hari</span></div>
+        <div class="kitchen-bar-track">
+          <div class="kitchen-bar-fill" style="width:${rec.pct}%"></div>
+        </div>
+        <div class="kitchen-sub">
+          Kumulatif dari <strong>${analysisPool.length.toLocaleString('id-ID')} sekolah</strong> terdekat • ${rec.detail}<br/>
+          Titik Dapur: <strong>${kitchenLat.toFixed(5)}, ${kitchenLng.toFixed(5)}</strong>
+        </div>
+      `;
+      kitchenCardEl.onclick = () => map.setView([kitchenLat, kitchenLng], Math.max(map.getZoom(), 13));
 
       // Highlight marker pusat & marker siswa terbanyak
       const idsToUpdate = new Set([centerSchool.id, maxSchool.id]);
@@ -1141,20 +1350,25 @@
       `;
       highlightEl.onclick = () => selectSchoolById(maxSchool.id, true);
 
-      // Render Daftar Sekolah dalam Radius / Area Terlihat
+      // Render Daftar Kumulatif Sekolah dalam Radius / Area Terlihat
       countEl.textContent = analysisPool.length.toLocaleString('id-ID');
-      listEl.innerHTML = analysisPool.map((s, idx) => `
-        <div class="school-item ${s.id === maxSchool.id ? 'is-max' : ''} ${s.id === centerSchool.id ? 'is-selected' : ''}" onclick="selectSchoolById(${s.id}, true)">
-          <div class="school-item-header">
-            <div class="school-name">#${idx + 1} ${escapeHtml(s.nama)}</div>
-            <div class="student-pill">${s.siswa.toLocaleString('id-ID')} siswa</div>
+      let runningSum = 0;
+      listEl.innerHTML = analysisPool.map((s, idx) => {
+        runningSum += s.siswa;
+        const cumCls = runningSum <= 300 ? '' : (runningSum <= 3000 ? 'is-sentral' : 'is-multi');
+        return `
+          <div class="school-item ${s.id === maxSchool.id ? 'is-max' : ''} ${s.id === centerSchool.id ? 'is-selected' : ''}" onclick="selectSchoolById(${s.id}, true)">
+            <div class="school-item-header">
+              <div class="school-name">#${idx + 1} ${escapeHtml(s.nama)}</div>
+              <div class="student-pill">+${s.siswa.toLocaleString('id-ID')}</div>
+            </div>
+            <div class="school-meta">
+              <span>${escapeHtml(s.jenjang || '-')} • ${s.distance === 0 ? 'Titik Pusat' : s.distance.toFixed(2) + ' km'}</span>
+              <span class="cum-pill ${cumCls}">Kum: ${runningSum.toLocaleString('id-ID')}</span>
+            </div>
           </div>
-          <div class="school-meta">
-            <span>${escapeHtml(s.jenjang || '-')} • ${escapeHtml(s.kecamatan || s.kabupaten || '-')}</span>
-            <span>${s.distance === 0 ? 'Titik Pusat' : s.distance.toFixed(2) + ' km'}</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       renderDetailTab(centerSchool);
     }
@@ -1376,18 +1590,33 @@
       reader.readAsText(file);
     });
 
-    // Auto-fetch CSV di folder yang sama
-    fetch('./Data sekolah kabupaten tertinggal.csv')
-      .then(res => {
-        if (!res.ok) throw new Error('File CSV tidak ditemukan di folder yang sama');
-        return res.text();
-      })
-      .then(text => processCSVText(text, 'Data sekolah kabupaten tertinggal.csv'))
-      .catch(() => {
-        const statusBox = document.getElementById('statusBox');
-        statusBox.className = '';
-        statusBox.textContent = 'Klik tombol "Pilih File CSV" untuk memuat data sekolah.';
-      });
+    function loadCSVFromPath(path) {
+      const statusBox = document.getElementById('statusBox');
+      statusBox.className = '';
+      statusBox.textContent = `Memuat ${path.replace('./', '')}...`;
+      fetch(path)
+        .then(res => {
+          if (!res.ok) throw new Error('File CSV tidak ditemukan di folder yang sama');
+          return res.text();
+        })
+        .then(text => {
+          processCSVText(text, path.replace('./', ''));
+        })
+        .catch(err => {
+          console.error('CSV load error:', err);
+          if (!allSchools.length) {
+            statusBox.className = '';
+            statusBox.textContent = 'Klik tombol "Pilih File CSV" untuk memuat data sekolah.';
+          }
+        });
+    }
+
+    document.getElementById('datasetSelect').addEventListener('change', function() {
+      loadCSVFromPath(this.value);
+    });
+
+    // Auto-fetch CSV baru (Data_Sekolah_3T_Indonesia.csv) di folder yang sama
+    loadCSVFromPath('./Data_Sekolah_3T_Indonesia.csv');
   </script>
 </body>
 </html>
