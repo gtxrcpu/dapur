@@ -161,6 +161,11 @@
     .stat-card span { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
     .stat-card strong { display: block; font-size: 21px; line-height: 1.25; color: var(--text-main); margin-top: 3px; font-weight: 800; }
     .stat-card.accent strong { color: var(--amber-light); }
+    .stat-card.satelit { border-color: rgba(16, 185, 129, 0.45); background: rgba(6, 78, 59, 0.25); }
+    .stat-card.satelit strong { color: #34d399; }
+    .stat-card.sentral { border-color: rgba(245, 158, 11, 0.45); background: rgba(120, 53, 15, 0.22); }
+    .stat-card.sentral strong { color: #fbbf24; }
+    .stat-card small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
     /* Jenjang Distribution Bar */
     .jenjang-dist-card {
@@ -507,7 +512,81 @@
       background: var(--primary); border: 1px solid #3b82f6; color: #fff;
       font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
+    .popup-detail-btn.secondary { background:#1e293b; border-color:#475569; color:#e2e8f0; }
     .popup-detail-btn:hover { background: #1d4ed8; }
+    .popup-detail-btn.secondary:hover { background:#334155; }
+
+    .transport-card { margin-top:12px; padding:14px; border:1px solid var(--border-light); border-radius:12px; background:linear-gradient(145deg,rgba(30,58,138,.28),rgba(15,23,42,.9)); }
+    .transport-title { font-size:13px; font-weight:750; color:var(--text-main); margin-bottom:4px; }
+    .transport-copy { font-size:11px; line-height:1.45; color:var(--text-muted); margin-bottom:11px; }
+    .transport-mode-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:9px 0; }
+    .transport-mode { padding:8px 5px; border:1px solid var(--border-light); border-radius:8px; background:#0f172a; color:var(--text-soft); font-size:11px; font-weight:700; cursor:pointer; }
+    .transport-mode.active { border-color:var(--accent); color:#e0f2fe; background:rgba(14,116,144,.28); }
+    .transport-mode[data-mode="sea"].active { border-color:#38bdf8; }
+    .transport-mode[data-mode="air"].active { border-color:#c4b5fd; color:#ede9fe; background:rgba(109,40,217,.24); }
+    .transport-go { width:100%; justify-content:center; margin-top:3px; }
+    .transport-metrics { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:9px; }
+    .transport-metric { padding:9px; background:rgba(15,23,42,.76); border:1px solid var(--border); border-radius:8px; }
+    .transport-metric span { display:block; color:var(--text-muted); font-size:10px; }
+    .transport-metric strong { display:block; color:var(--text-main); font-size:14px; margin-top:3px; }
+    .transport-school-list { display:flex; flex-direction:column; gap:6px; margin-top:11px; max-height:340px; overflow:auto; }
+    .transport-school-row { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:9px 10px; text-align:left; border:1px solid var(--border); border-radius:9px; background:#0f172a; color:var(--text-main); cursor:pointer; }
+    .transport-school-row:hover, .transport-school-row.active { border-color:var(--accent); background:rgba(15,23,42,.95); }
+    .transport-school-name { display:block; font-size:11px; font-weight:700; }
+    .transport-school-meta { display:block; margin-top:3px; color:var(--text-muted); font-size:10px; }
+    .transport-school-eta { color:#a7f3d0; font-size:10.5px; text-align:right; white-space:nowrap; }
+    #routeEndpoints { color:#e2e8f0; font-size:11px; font-weight:700; line-height:1.45; margin-top:11px; }
+    .route-instructions { display:flex; flex-direction:column; gap:7px; margin-top:8px; max-height:310px; overflow:auto; }
+    .route-step { display:grid; grid-template-columns:23px minmax(0,1fr) auto; align-items:start; gap:8px; padding:8px 9px; background:rgba(15,23,42,.76); border:1px solid var(--border); border-radius:8px; }
+    .route-step-number { display:grid; place-items:center; width:21px; height:21px; border-radius:50%; background:#1e3a8a; color:#bfdbfe; font-size:10px; font-weight:800; }
+    .route-step-text { color:var(--text-soft); font-size:11px; line-height:1.35; }
+    .route-step-distance { color:var(--text-muted); font-size:10px; white-space:nowrap; }
+    #transportStatus { color:var(--text-muted); font-size:10.5px; line-height:1.45; margin-top:9px; }
+    .transport-key { display:flex; flex-wrap:wrap; gap:7px 10px; margin-top:9px; color:var(--text-soft); font-size:10px; }
+    .transport-key span { display:inline-flex; align-items:center; gap:4px; }
+    .transport-symbol { display:inline-grid; place-items:center; width:17px; height:17px; border:1px solid currentColor; border-radius:5px; font-size:11px; font-weight:800; }
+    .map-obstacle-icon { display:grid; place-items:center; width:24px; height:24px; border-radius:8px; color:white; background:#0e7490; border:2px solid white; box-shadow:0 2px 7px #0008; font-size:13px; font-weight:800; }
+    .map-obstacle-icon.path { background:#a16207; }
+    .map-obstacle-icon.bridge { background:#475569; }
+    .map-obstacle-icon.ferry { background:#2563eb; }
+    #schoolPlaceCard { display:none; position:absolute; top:16px; left:16px; bottom:16px; width:380px; max-height:calc(100% - 32px); overflow:auto; z-index:1002; background:#fff; color:#202124; border-radius:16px; box-shadow:0 8px 28px rgba(15,23,42,.32); }
+    #schoolPlaceCard.open { display:block; }
+    body.school-place-open #sidebar { display:none; }
+    .place-hero { min-height:112px; padding:15px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; color:white; background:linear-gradient(135deg,#0e7490,#155e75 55%,#164e63); }
+    .place-hero-main { display:flex; align-items:center; gap:11px; min-width:0; }
+    .place-school-icon { width:42px; height:42px; flex:none; display:grid; place-items:center; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); border-radius:13px; }
+    .place-eyebrow { font-size:9px; font-weight:800; letter-spacing:.13em; opacity:.78; text-transform:uppercase; }
+    .place-head-name { font-size:14px; font-weight:700; line-height:1.3; margin-top:4px; overflow-wrap:anywhere; }
+    .place-close { width:32px; height:32px; flex:none; display:grid; place-items:center; border:0; border-radius:50%; color:white; background:rgba(15,23,42,.25); cursor:pointer; font-size:20px; }
+    .place-close:hover { background:rgba(15,23,42,.48); }
+    .place-content { padding:19px 20px 22px; }
+    .place-content h2 { font-size:22px; line-height:1.25; font-weight:650; color:#202124; overflow-wrap:anywhere; }
+    .place-subtitle { color:#5f6368; font-size:13px; margin-top:7px; line-height:1.5; }
+    .place-badge-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:13px; }
+    .place-badge { padding:5px 9px; border-radius:99px; background:#e8f0fe; color:#174ea6; font-size:11px; font-weight:700; }
+    .place-stats { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:17px; }
+    .place-stat { padding:11px; border:1px solid #e3e7eb; border-radius:10px; background:#f8fafd; }
+    .place-stat span { display:block; font-size:10px; color:#5f6368; }
+    .place-stat strong { display:block; margin-top:4px; color:#202124; font-size:14px; overflow-wrap:anywhere; }
+    .place-route-button { width:100%; margin-top:18px; padding:11px 15px; border:0; border-radius:9px; color:white; background:#0b8043; display:flex; align-items:center; justify-content:center; gap:9px; font-size:14px; font-weight:750; cursor:pointer; }
+    .place-route-button:hover { background:#096c39; }
+    #placeRoutePanel { margin-top:15px; padding-top:14px; border-top:1px solid #e3e7eb; }
+    #placeRoutePanel[hidden] { display:none; }
+    .place-route-title { color:#202124; font-size:13px; font-weight:750; margin-bottom:9px; }
+    .place-mode-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .place-mode { display:flex; flex-direction:column; align-items:center; gap:4px; padding:9px 4px; border:1px solid #dadce0; border-radius:9px; background:#fff; color:#3c4043; font-size:11px; font-weight:700; cursor:pointer; }
+    .place-mode span:first-child { font-size:18px; }
+    .place-mode.active { color:#0b8043; border-color:#0b8043; background:#e6f4ea; }
+    .place-route-result { margin-top:11px; padding:11px; border-radius:9px; background:#f1f3f4; }
+    .place-route-result strong { color:#202124; font-size:14px; }
+    .place-route-result p { margin-top:4px; color:#5f6368; font-size:11px; line-height:1.45; }
+    #btnGoogleMapsRoute { display:none; margin-top:9px; color:#1769aa; font-size:11px; font-weight:750; text-decoration:none; }
+    #btnGoogleMapsRoute.visible { display:inline-flex; align-items:center; gap:5px; }
+    #placeRouteInstructions { display:flex; flex-direction:column; gap:5px; max-height:190px; overflow:auto; margin-top:9px; }
+    #placeRouteInstructions .route-step { grid-template-columns:20px minmax(0,1fr) auto; background:white; border-color:#e3e7eb; padding:7px; }
+    #placeRouteInstructions .route-step-text { color:#3c4043; }
+    #placeRouteInstructions .route-step-distance { color:#5f6368; }
+    .route-label-icon { width:max-content; padding:6px 9px; border:2px solid #fff; border-radius:7px; color:white; background:#2525c8; box-shadow:0 2px 7px rgba(15,23,42,.38); font-size:11px; font-weight:800; line-height:1.25; white-space:nowrap; }
 
     .leaflet-control-layers {
       background: rgba(15, 23, 42, 0.9) !important;
@@ -579,6 +658,9 @@
         font-size: 10px; max-width: calc(100% - 16px);
       }
       .leaflet-popup-content { margin: 11px; font-size: 12px; }
+      body.school-place-open #map-container { height:100vh; height:100dvh; min-height:100dvh; }
+      body.school-place-open #sidebar { display:none; }
+      #schoolPlaceCard { top:auto; left:0; bottom:0; width:100%; max-height:61vh; border-radius:16px 16px 0 0; }
     }
     @media (max-width: 420px) {
       .map-btn { padding: 6px 8px; font-size: 11px; }
@@ -604,6 +686,38 @@
         <span>+ Pilih File CSV</span>
       </label>
     </div>
+
+    <section id="schoolPlaceCard" aria-live="polite" aria-label="Informasi sekolah terpilih">
+      <div class="place-hero">
+        <div class="place-hero-main">
+          <div class="place-school-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M21 9v6"/></svg></div>
+          <div><div class="place-eyebrow">Lokasi sekolah</div><div id="placeHeadName" class="place-head-name">Sekolah</div></div>
+        </div>
+        <button type="button" class="place-close" id="btnCloseSchoolPlace" aria-label="Tutup">×</button>
+      </div>
+      <div class="place-content">
+        <h2 id="placeSchoolName">Sekolah</h2>
+        <div id="placeSchoolLocation" class="place-subtitle"></div>
+        <div class="place-badge-row"><span id="placeJenjang" class="place-badge">Jenjang</span><span id="placeStatus" class="place-badge" hidden></span></div>
+        <div class="place-stats">
+          <div class="place-stat"><span>Jumlah siswa</span><strong id="placeStudents">—</strong></div>
+          <div class="place-stat"><span>NPSN</span><strong id="placeNpsn">—</strong></div>
+        </div>
+        <button type="button" class="place-route-button" id="btnOpenPlaceRoute"><span aria-hidden="true">➜</span> Rute</button>
+        <div id="placeRoutePanel" hidden>
+          <div class="place-route-title">Pilih transportasi</div>
+          <div class="place-mode-row">
+            <button type="button" class="place-mode active" data-place-mode="motorcycle"><span>🏍️</span>Motor</button>
+            <button type="button" class="place-mode" data-place-mode="car"><span>🚗</span>Mobil</button>
+            <button type="button" class="place-mode" data-place-mode="sea"><span>🚢</span>Laut</button>
+            <button type="button" class="place-mode" data-place-mode="air"><span>✈️</span>Udara</button>
+          </div>
+          <div class="place-route-result"><strong id="placeRouteMetric">Pilih moda untuk melihat estimasi</strong><p id="placeRouteStatus">Rute dimulai dari titik dapur usulan di area sekolah ini.</p></div>
+          <a id="btnGoogleMapsRoute" href="#" target="_blank" rel="noopener noreferrer">↗ Buka navigasi aktual di Google Maps</a>
+          <div id="placeRouteInstructions"></div>
+        </div>
+      </div>
+    </section>
 
     <div class="map-legend" aria-label="Legenda warna jenjang sekolah">
       <span class="legend-item"><i class="legend-dot" style="background:#ef4444"></i>SD</span>
@@ -641,6 +755,7 @@
       <button type="button" class="tab-btn active" data-tab="analisis">Analisis Radius</button>
       <button type="button" class="tab-btn" data-tab="filter">Filter & Wilayah</button>
       <button type="button" class="tab-btn" data-tab="detail">Detail Sekolah</button>
+      <button type="button" class="tab-btn" data-tab="transport">Rute</button>
     </div>
 
     <div class="sidebar-content">
@@ -657,6 +772,16 @@
             <div class="stat-card accent">
               <span>Total Siswa</span>
               <strong id="statSiswa">0</strong>
+            </div>
+            <div class="stat-card satelit">
+              <span>Usulan Dapur Satelit</span>
+              <strong id="statSatelit">0</strong>
+              <small>Maks 300 porsi/hari</small>
+            </div>
+            <div class="stat-card sentral">
+              <span>Usulan Dapur Sentral</span>
+              <strong id="statSentral">0</strong>
+              <small>Maks 3.000 porsi/hari</small>
             </div>
           </div>
 
@@ -740,6 +865,7 @@
             <div id="areaSummary">Menunggu data sekolah…</div>
             <div id="areaRanking"></div>
           </section>
+
         </div>
       </div>
 
@@ -748,6 +874,37 @@
         <div id="school-detail-content">
           <div class="detail-empty">
             Klik salah satu ikon sekolah pada peta untuk melihat informasi lengkap mengenai sekolah, jumlah siswa, dan lokasi administratifnya.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB RUTE DISTRIBUSI -->
+      <div id="tab-transport" class="tab-pane">
+        <div class="transport-card" style="margin-top:0;">
+          <div class="transport-title">Rute Distribusi Sampel</div>
+          <div class="transport-copy">Mulai dari titik Dapur Satelit usulan di area sekolah terpadat. Daftar menampilkan estimasi ke semua sekolah; klik sekolah untuk melihat jalurnya. Estimasi darat mengikuti jalan dan belum memakai trafik langsung. Simbol geografis berasal dari OpenStreetMap.</div>
+          <label for="transportAreaSelect">Area sekolah</label>
+          <select id="transportAreaSelect"><option value="">Menunggu area...</option></select>
+          <div class="transport-copy" style="margin:10px 0 0;">Pilih moda untuk menghitung semua sekolah, lalu klik sekolah untuk melihat jalurnya.</div>
+          <div class="transport-mode-row" role="group" aria-label="Pilih moda transportasi">
+              <button type="button" class="transport-mode active" data-mode="motorcycle">🏍️ Motor</button>
+              <button type="button" class="transport-mode" data-mode="car">🚗 Mobil</button>
+            <button type="button" class="transport-mode" data-mode="sea">🚢 Laut</button>
+            <button type="button" class="transport-mode" data-mode="air">✈ Udara</button>
+          </div>
+          <div class="transport-metrics">
+            <div class="transport-metric"><span>Jarak</span><strong id="transportDistance">—</strong></div>
+            <div class="transport-metric"><span>Estimasi</span><strong id="transportEta">—</strong></div>
+          </div>
+          <button type="button" class="map-btn map-btn-primary transport-go" id="btnBuildTransport">Hitung Estimasi Sekolah</button>
+          <div id="transportStatus">Pilih tujuan dan moda untuk menampilkan jalur.</div>
+          <div id="routeEndpoints"></div>
+          <div id="routeInstructions" class="route-instructions"></div>
+          <div id="transportSchoolList" class="transport-school-list"></div>
+          <div class="transport-key">
+            <span><i class="transport-symbol" style="color:#38bdf8">≈</i>Sungai</span>
+            <span><i class="transport-symbol" style="color:#fbbf24">⌁</i>Jalan setapak</span>
+            <span><i class="transport-symbol" style="color:#34d399">━</i>Jalur darat</span>
           </div>
         </div>
       </div>
@@ -781,6 +938,8 @@
       zoom: 5,
       layers: [osm]
     });
+    map.createPane('routeLinePane');
+    map.getPane('routeLinePane').style.zIndex = '450';
 
     L.control.layers(
       { 'OpenStreetMap': osm, 'Dark Matter': cartoDark, 'Google Satellite': googleSat },
@@ -790,6 +949,7 @@
 
     // 2. Layer Analisis Radius, Cluster Group & ikon sekolah
     const analysisLayer = L.layerGroup().addTo(map);
+    const transportLayer = L.layerGroup().addTo(map);
     const markersCluster = L.markerClusterGroup({ chunkedLoading: true });
     map.addLayer(markersCluster);
 
@@ -825,6 +985,18 @@
                 Math.sin(dLon / 2) * Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return R * c;
+    }
+
+    function isRoadTransportMode() {
+      return transportMode === 'motorcycle' || transportMode === 'car';
+    }
+
+    function getTransportModeLabel() {
+      return { motorcycle:'motor', car:'mobil', sea:'laut', air:'udara' }[transportMode] || 'transportasi';
+    }
+
+    function getTransportModeIcon() {
+      return { motorcycle:'🏍️', car:'🚗', sea:'🚢', air:'✈️' }[transportMode] || '📍';
     }
 
     function createSchoolIcon(school, isMax = false, isSelected = false) {
@@ -875,6 +1047,13 @@
     let showLines = true;
     let markerById = new Map();
     let prevHighlightedIds = new Set();
+    let transportMode = 'motorcycle';
+    let transportRequestId = 0;
+    let transportHasRoute = false;
+    let transportSelectedSchoolId = null;
+    let transportEstimates = new Map();
+    let currentKitchenPoint = null;
+    let transportOrigin = null;
 
     // Tab switching
     function switchTab(tabName) {
@@ -992,12 +1171,14 @@
           <button type="button" class="detail-focus-btn" id="btnFocusSelected">
             Fokus ke Lokasi di Peta
           </button>
+          <button type="button" class="detail-focus-btn" id="btnRouteSelected">Buat Rute dari Dapur Satelit</button>
         </div>
       `;
 
       document.getElementById('btnFocusSelected').addEventListener('click', () => {
         map.setView([school.lat, school.lng], 15);
       });
+      document.getElementById('btnRouteSelected').addEventListener('click', () => openSchoolRoute(school));
     }
 
     window.openSchoolDetailFromPopup = function() {
@@ -1152,6 +1333,82 @@
       });
     }
 
+    // Hitung Total Usulan Dapur Satelit & Dapur Sentral (Greedy Spatial-Radius Clustering)
+    function computeKitchenTotals(schools, radius) {
+      if (!schools.length) {
+        document.getElementById('statSatelit').textContent = '0';
+        document.getElementById('statSentral').textContent = '0';
+        return;
+      }
+
+      const cellDeg = Math.max(0.015, radius / 111.0);
+      const grid = new Map();
+      const sorted = [...schools].sort((a, b) => b.siswa - a.siswa);
+
+      sorted.forEach((s, idx) => {
+        const gx = Math.floor(s.lat / cellDeg);
+        const gy = Math.floor(s.lng / cellDeg);
+        const key = `${gx},${gy}`;
+        if (!grid.has(key)) grid.set(key, []);
+        grid.get(key).push(idx);
+      });
+
+      const assigned = new Uint8Array(sorted.length);
+      let totalSatelit = 0;
+      let totalSentral = 0;
+
+      for (let i = 0; i < sorted.length; i++) {
+        if (assigned[i]) continue;
+        assigned[i] = 1;
+        const seed = sorted[i];
+
+        if (seed.siswa > 3000) {
+          const units = Math.floor(seed.siswa / 3000);
+          const rem = seed.siswa % 3000;
+          totalSentral += units + (rem > 300 ? 1 : 0);
+          if (rem > 0 && rem <= 300) totalSatelit += 1;
+          continue;
+        }
+
+        const gx = Math.floor(seed.lat / cellDeg);
+        const gy = Math.floor(seed.lng / cellDeg);
+        const candidates = [];
+
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const bucket = grid.get(`${gx + dx},${gy + dy}`);
+            if (!bucket) continue;
+            for (const j of bucket) {
+              if (j === i || assigned[j]) continue;
+              const dist = getDistanceKm(seed.lat, seed.lng, sorted[j].lat, sorted[j].lng);
+              if (dist <= radius) {
+                candidates.push({ idx: j, dist, siswa: sorted[j].siswa });
+              }
+            }
+          }
+        }
+
+        candidates.sort((a, b) => a.dist - b.dist);
+        let clusterSum = seed.siswa;
+
+        for (const c of candidates) {
+          if (clusterSum + c.siswa <= 3000) {
+            clusterSum += c.siswa;
+            assigned[c.idx] = 1;
+          }
+        }
+
+        if (clusterSum <= 300) {
+          totalSatelit += 1;
+        } else {
+          totalSentral += 1;
+        }
+      }
+
+      document.getElementById('statSatelit').textContent = totalSatelit.toLocaleString('id-ID');
+      document.getElementById('statSentral').textContent = totalSentral.toLocaleString('id-ID');
+    }
+
     // 5. Render Titik, Analisis Radius & Popup
     function updateAnalysis() {
       analysisLayer.clearLayers();
@@ -1245,6 +1502,7 @@
 
       const kitchenLat = totalWeight > 0 ? weightedLat / totalWeight : centerSchool.lat;
       const kitchenLng = totalWeight > 0 ? weightedLng / totalWeight : centerSchool.lng;
+      currentKitchenPoint = { lat:kitchenLat, lng:kitchenLng };
       const rec = getKitchenRecommendation(totalKumulatif);
 
       if (showLines) {
@@ -1442,7 +1700,8 @@
               <tr><td>Koordinat</td><td>: ${s.lat}, ${s.lng}</td></tr>
             </table>
             <div class="popup-actions">
-              <button type="button" class="popup-detail-btn" onclick="openSchoolDetailFromPopup()">Buka di Tab Detail</button>
+              <button type="button" class="popup-detail-btn secondary" onclick="openSchoolDetailFromPopup()">Detail</button>
+              <button type="button" class="popup-detail-btn" onclick="openSchoolRouteFromPopup(${s.id})">Rute</button>
             </div>
           </div>
         `, { autoPanPaddingTopLeft: L.point(16, 68), autoPanPaddingBottomRight: L.point(16, 16) });
@@ -1450,6 +1709,7 @@
         marker.on('click', () => {
           selectedSchool = s;
           updateAnalysis();
+          openSchoolRoute(s, false);
         });
 
         markerById.set(s.id, { marker, school: s });
@@ -1460,6 +1720,7 @@
 
       document.getElementById('statSekolah').textContent = filtered.length.toLocaleString('id-ID');
       document.getElementById('statSiswa').textContent = totalSiswa.toLocaleString('id-ID');
+      computeKitchenTotals(filtered, radiusKm);
       renderJenjangDistribution(filtered);
       renderAreaRanking(filtered, markers);
       updateAnalysis();
@@ -1483,6 +1744,8 @@
         .slice(0, 5);
       const summary = document.getElementById('areaSummary');
       const container = document.getElementById('areaRanking');
+      transportAreas = ranked;
+      renderTransportAreaOptions(ranked);
 
       if (!ranked.length) {
         summary.textContent = 'Tidak ada area pada filter ini.';
@@ -1528,6 +1791,566 @@
       });
     }
 
+    let transportAreas = [];
+
+    function renderTransportAreaOptions(areas) {
+      const select = document.getElementById('transportAreaSelect');
+      const previousAreaIndex = Number(select.value);
+      select.innerHTML = areas.length
+        ? areas.map((area, index) => `<option value="${index}">${escapeHtml(area.area)} — ${escapeHtml(area.kabupaten || area.provinsi)} (${area.schools.length} sekolah)</option>`).join('')
+        : '<option value="">Tidak ada area pada filter ini</option>';
+      if (!areas.length) {
+        document.getElementById('transportSchoolList').innerHTML = '<div class="detail-empty">Tidak ada sekolah pada filter aktif.</div>';
+        transportRequestId++;
+        transportHasRoute = false;
+        transportLayer.clearLayers();
+        transportEstimates.clear();
+        document.getElementById('transportDistance').textContent = '—';
+        document.getElementById('transportEta').textContent = '—';
+        document.getElementById('transportStatus').textContent = 'Tidak ada area sekolah pada filter aktif.';
+        return;
+      }
+      select.value = previousAreaIndex < areas.length ? String(previousAreaIndex) : '0';
+      transportEstimates.clear();
+      renderTransportSchoolOptions(areas[Number(select.value)], transportSelectedSchoolId);
+      transportRequestId++;
+      transportHasRoute = false;
+      transportLayer.clearLayers();
+      document.getElementById('transportDistance').textContent = '—';
+      document.getElementById('transportEta').textContent = '—';
+      document.getElementById('transportStatus').textContent = 'Data filter berubah. Pilih tujuan dan cari jalur kembali.';
+    }
+
+    function renderTransportSchoolOptions(area, previousSchoolId = '') {
+      const schools = area?.schools || [];
+      if (!schools.some(school => String(school.id) === String(previousSchoolId))) {
+        transportSelectedSchoolId = schools[0]?.id ?? null;
+      } else {
+        transportSelectedSchoolId = Number(previousSchoolId);
+      }
+      renderTransportSchoolList(schools);
+    }
+
+    function renderTransportSchoolList(schools) {
+      const list = document.getElementById('transportSchoolList');
+      if (!schools.length) {
+        list.innerHTML = '<div class="detail-empty">Pilih area yang memiliki sekolah.</div>';
+        return;
+      }
+      list.innerHTML = [...schools].sort((a,b) => {
+        const aDistance = transportEstimates.get(a.id)?.distance;
+        const bDistance = transportEstimates.get(b.id)?.distance;
+        if (Number.isFinite(aDistance) && Number.isFinite(bDistance) && aDistance !== bDistance) return aDistance - bDistance;
+        return a.nama.localeCompare(b.nama);
+      }).map(school => {
+        const estimate = transportEstimates.get(school.id);
+        const detail = estimate
+          ? `${estimate.distanceText} · ${estimate.durationText}`
+          : 'Estimasi belum dihitung';
+        return `<button type="button" class="transport-school-row ${school.id === transportSelectedSchoolId ? 'active' : ''}" data-school-id="${school.id}">
+          <span><span class="transport-school-name">${escapeHtml(school.nama || 'Sekolah')}</span><span class="transport-school-meta">${escapeHtml(school.jenjang || '-')} · ${escapeHtml(school.kecamatan || '')}</span></span>
+          <span class="transport-school-eta">${detail}<br><span style="color:#38bdf8">Lihat rute →</span></span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('.transport-school-row').forEach(button => button.addEventListener('click', () => {
+        transportSelectedSchoolId = Number(button.dataset.schoolId);
+        renderTransportSchoolList(schools);
+        const estimate = transportEstimates.get(transportSelectedSchoolId);
+        if (estimate) {
+          document.getElementById('transportDistance').textContent = estimate.distanceText;
+          document.getElementById('transportEta').textContent = estimate.durationText;
+        }
+        buildTransportSample();
+      }));
+    }
+
+    function obstacleIcon(kind) {
+      return L.divIcon({
+        className: '', iconSize:[24,24], iconAnchor:[12,12],
+        html:`<span class="map-obstacle-icon ${kind}">${kind === 'path' ? '⌁' : kind === 'bridge' ? '┉' : kind === 'ferry' ? '↝' : '≈'}</span>`
+      });
+    }
+
+    function drawNavigationRoute(coordinates, distanceMeters, durationSeconds) {
+      const latlngs = coordinates.map(([lng,lat]) => [lat,lng]);
+      L.polyline(latlngs, {
+        pane:'routeLinePane', color:'#ffffff', weight:14, opacity:.98,
+        lineCap:'round', lineJoin:'round', interactive:false
+      }).addTo(transportLayer);
+      L.polyline(latlngs, {
+        pane:'routeLinePane', color:'#2525d8', weight:10, opacity:1,
+        lineCap:'round', lineJoin:'round', interactive:false
+      }).addTo(transportLayer);
+      L.polyline(latlngs, {
+        pane:'routeLinePane', color:'#5424ff', weight:5, opacity:1,
+        lineCap:'round', lineJoin:'round', interactive:false
+      }).addTo(transportLayer);
+      const midpoint = latlngs[Math.floor(latlngs.length / 2)];
+      const labelIcon = L.divIcon({
+        className:'', iconSize:[0,0], iconAnchor:[0,0],
+        html:`<div class="route-label-icon">${getTransportModeIcon()} ${formatTravelTime(durationSeconds/60)}<br>${(distanceMeters/1000).toFixed(1)} km</div>`
+      });
+      L.marker(midpoint,{icon:labelIcon,interactive:false,zIndexOffset:2600}).addTo(transportLayer);
+    }
+
+    function drawIndicativeRoute(latlngs, distanceKm, durationMinutes) {
+      const color = transportMode === 'sea' ? '#0284c7' : '#7c3aed';
+      L.polyline(latlngs,{pane:'routeLinePane',color:'#fff',weight:12,opacity:.96,lineCap:'round',lineJoin:'round',interactive:false}).addTo(transportLayer);
+      L.polyline(latlngs,{pane:'routeLinePane',color,weight:7,opacity:1,lineCap:'round',lineJoin:'round',interactive:false}).addTo(transportLayer);
+      const midpoint = latlngs[Math.floor(latlngs.length/2)];
+      const labelIcon = L.divIcon({className:'',iconSize:[0,0],iconAnchor:[0,0],html:`<div class="route-label-icon">${getTransportModeIcon()} ±${formatTravelTime(durationMinutes)}<br>±${distanceKm.toFixed(1)} km</div>`});
+      L.marker(midpoint,{icon:labelIcon,interactive:false,zIndexOffset:2600}).addTo(transportLayer);
+    }
+
+    async function fetchRoadRoute(coordinates) {
+      const encodedCoordinates = coordinates.map(point => `${point.lng},${point.lat}`).join(';');
+      const endpoints = [
+        'https://router.project-osrm.org/route/v1/driving/',
+        'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
+      ];
+      let best = null;
+      let lastError = null;
+      const useMotorcycleProfile = transportMode === 'motorcycle';
+      if (!useMotorcycleProfile) {
+        for (let index = 0; index < endpoints.length; index++) {
+          if (index > 0) await new Promise(resolve => setTimeout(resolve,1100));
+          try {
+            const url = `${endpoints[index]}${encodedCoordinates}?overview=full&geometries=geojson&steps=true`;
+            const response = await fetch(url);
+            const data = await response.json();
+            if (!response.ok || data.code !== 'Ok' || !data.routes?.length) throw new Error(data.message || 'Rute jalan tidak ditemukan');
+            if (!Array.isArray(data.waypoints) || data.waypoints.length !== coordinates.length) {
+              throw new Error('Server rute tidak mengembalikan titik awal dan akhir yang lengkap.');
+            }
+            const snapDistance = Math.max(...data.waypoints.map(point => Number(point.distance) || 0));
+            const candidate = { data, provider:index === 0 ? 'OSRM' : 'FOSSGIS OSRM', snapDistance };
+            if (!best || candidate.snapDistance < best.snapDistance) best = candidate;
+            if (candidate.snapDistance <= 250) return candidate;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        if (best && best.snapDistance <= 250) return best;
+      }
+
+      try {
+        const response = await fetch('https://valhalla1.openstreetmap.de/route', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','X-Client-Id':'dapur-satelit-school-map'},
+          body:JSON.stringify({
+            locations:coordinates.map(point => ({lat:point.lat,lon:point.lng})),
+            costing:useMotorcycleProfile ? 'motor_scooter' : 'auto',
+            costing_options:useMotorcycleProfile ? {motor_scooter:{top_speed:45,use_primary:0.45}} : undefined,
+            units:'kilometers',format:'osrm',shape_format:'geojson',
+            language:'id-ID'
+          })
+        });
+        const data = await response.json();
+        const route = data.routes?.[0];
+        const shape = route?.geometry?.coordinates;
+        if (!response.ok || data.code !== 'Ok' || !shape?.length) throw new Error(data.error || data.message || 'Rute Valhalla tidak ditemukan');
+        const candidate = {
+          provider:useMotorcycleProfile ? 'Valhalla motor' : 'Valhalla mobil', snapDistance:Infinity,
+          data
+        };
+        const first = shape[0];
+        const last = shape[shape.length - 1];
+        candidate.snapDistance = Math.max(
+          getDistanceKm(coordinates[0].lat,coordinates[0].lng,first[1],first[0]) * 1000,
+          getDistanceKm(coordinates.at(-1).lat,coordinates.at(-1).lng,last[1],last[0]) * 1000
+        );
+        if (candidate.snapDistance <= 250) return candidate;
+      } catch (error) {
+        lastError = error;
+      }
+      if (useMotorcycleProfile) {
+        throw lastError || new Error('Rute motor tidak ditemukan pada profil motor scooter.');
+      }
+      throw lastError || new Error('Titik rute terlalu jauh dari jalan pada data peta.');
+    }
+
+    async function loadTransportObstacles(lat, lng, endLat, endLng, requestId) {
+      const areas = [[lat,lng],[endLat,endLng]];
+      const clauses = areas.flatMap(([areaLat,areaLng]) => [
+        `way["waterway"~"river|stream|canal"](around:4500,${areaLat},${areaLng});`,
+        `way["highway"~"track|path|footway"](around:4500,${areaLat},${areaLng});`,
+        `way["route"="ferry"](around:4500,${areaLat},${areaLng});`,
+        `way["bridge"="yes"](around:4500,${areaLat},${areaLng});`
+      ]).join('');
+      const query = `[out:json][timeout:15];(${clauses});out geom 80;`;
+      const response = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+      if (!response.ok) throw new Error('Data rintangan OSM belum tersedia');
+      const data = await response.json();
+      if (requestId !== transportRequestId) return { rivers:0, paths:0 };
+
+      const obstacleCounts = { river:0, path:0, ferry:0, bridge:0 };
+      data.elements.forEach(element => {
+        if (!element.geometry || element.geometry.length < 2) return;
+        const kind = element.tags?.waterway ? 'river' : element.tags?.highway ? 'path' : element.tags?.route === 'ferry' ? 'ferry' : 'bridge';
+        const label = { river:'Sungai / aliran air', path:'Jalan setapak / jalur kecil', ferry:'Lintasan feri', bridge:'Jembatan' }[kind];
+        const name = element.tags?.name || label;
+        const line = L.polyline(element.geometry.map(point => [point.lat, point.lon]), {
+          color:kind === 'river' ? '#38bdf8' : kind === 'path' ? '#fbbf24' : kind === 'ferry' ? '#60a5fa' : '#cbd5e1',
+          weight:kind === 'path' ? 3 : 4, opacity:.82,
+          dashArray:kind === 'path' || kind === 'ferry' ? '4 5' : undefined
+        }).addTo(transportLayer);
+        line.bindTooltip(`${label}: ${escapeHtml(name)}`);
+        const middle = element.geometry[Math.floor(element.geometry.length / 2)];
+        L.marker([middle.lat, middle.lon], { icon:obstacleIcon(kind), keyboard:false })
+          .bindPopup(`<strong>${label}</strong><br>${escapeHtml(name)}<br><small>Sumber: OpenStreetMap</small>`)
+          .addTo(transportLayer);
+        obstacleCounts[kind]++;
+      });
+      return obstacleCounts;
+    }
+
+    async function calculateTransportEstimates() {
+      const area = transportAreas[Number(document.getElementById('transportAreaSelect').value)];
+      const status = document.getElementById('transportStatus');
+      if (!area?.schools.length) {
+        status.textContent = 'Pilih area yang memiliki sekolah terlebih dahulu.';
+        return false;
+      }
+      const requestId = ++transportRequestId;
+      transportHasRoute = false;
+      transportLayer.clearLayers();
+      transportEstimates.clear();
+      document.getElementById('transportDistance').textContent = '—';
+      document.getElementById('transportEta').textContent = '—';
+      status.textContent = `Menghitung ${area.schools.length} sekolah dengan moda ${getTransportModeLabel()}…`;
+
+      const totalWeight = area.schools.reduce((sum, school) => sum + Math.max(school.siswa, 1), 0);
+      const areaKitchenPoint = {
+        lat:area.schools.reduce((sum, school) => sum + school.lat * Math.max(school.siswa, 1), 0) / totalWeight,
+        lng:area.schools.reduce((sum, school) => sum + school.lng * Math.max(school.siswa, 1), 0) / totalWeight
+      };
+      const source = transportOrigin || areaKitchenPoint;
+
+      if (isRoadTransportMode()) {
+        const batchSize = 70;
+        for (let start = 0; start < area.schools.length; start += batchSize) {
+          if (requestId !== transportRequestId) return false;
+          const schools = area.schools.slice(start,start + batchSize);
+          try {
+            let distancesMeters;
+            let durationsSeconds;
+            let response;
+            let data;
+            if (transportMode === 'motorcycle') {
+              response = await fetch('https://valhalla1.openstreetmap.de/sources_to_targets', {
+                method:'POST',
+                headers:{'Content-Type':'application/json','X-Client-Id':'dapur-satelit-school-map'},
+                body:JSON.stringify({
+                  sources:[{lat:source.lat,lon:source.lng}],
+                  targets:schools.map(school => ({lat:school.lat,lon:school.lng})),
+                  costing:'motor_scooter',
+                  costing_options:{motor_scooter:{top_speed:45,use_primary:0.45}},
+                  units:'kilometers',verbose:false
+                })
+              });
+              data = await response.json();
+              const matrix = data.sources_to_targets;
+              if (!response.ok || !matrix?.distances?.length || !matrix?.durations?.length) {
+                throw new Error(data.error || 'Matriks rute motor tidak tersedia');
+              }
+              distancesMeters = matrix.distances[0].map(distance => distance == null ? null : distance * 1000);
+              durationsSeconds = matrix.durations[0];
+            } else {
+              const coordinates = [source, ...schools].map(point => `${point.lng},${point.lat}`).join(';');
+              const destinations = schools.map((_,index) => index + 1).join(';');
+              response = await fetch(`https://router.project-osrm.org/table/v1/driving/${coordinates}?sources=0&destinations=${destinations}&annotations=distance,duration`);
+              data = await response.json();
+              if (!response.ok || data.code !== 'Ok') throw new Error(data.message || 'Tabel jalan gagal dimuat');
+              distancesMeters = data.distances?.[0] || [];
+              durationsSeconds = data.durations?.[0] || [];
+            }
+            schools.forEach((school,index) => {
+              const distance = distancesMeters[index];
+              const duration = durationsSeconds[index];
+              transportEstimates.set(school.id, {
+                distance:distance ?? null,
+                duration:duration ?? null,
+                distanceText:distance == null ? 'Tidak ada jalur' : `${(distance/1000).toFixed(1)} km`,
+                durationText:duration == null ? '—' : formatTravelTime(duration/60)
+              });
+            });
+          } catch (error) {
+            console.warn('Road estimate batch failed:',error);
+            schools.forEach(school => transportEstimates.set(school.id, {
+              distance:null, duration:null, distanceText:'Tidak tersedia', durationText:'—'
+            }));
+          }
+          renderTransportSchoolList(area.schools);
+          if (start + batchSize < area.schools.length) await new Promise(resolve => setTimeout(resolve,1100));
+        }
+      } else {
+        area.schools.forEach(school => {
+          const directKm = getDistanceKm(source.lat,source.lng,school.lat,school.lng);
+          const distanceKm = transportMode === 'sea' ? directKm * 1.35 : directKm;
+          const minutes = transportMode === 'sea' ? (distanceKm / 22) * 60 : 35 + (distanceKm / 500) * 60;
+          transportEstimates.set(school.id, {
+            distance:distanceKm * 1000,
+            duration:minutes * 60,
+            distanceText:`±${distanceKm.toFixed(1)} km`,
+            durationText:`±${formatTravelTime(minutes)}`
+          });
+        });
+      }
+
+      if (requestId !== transportRequestId) return false;
+      renderTransportSchoolList(area.schools);
+      const sourceMarker = L.marker([source.lat,source.lng], {
+        icon:createKitchenIcon(getKitchenRecommendation(area.schools.reduce((sum,school) => sum + school.siswa,0))),
+        zIndexOffset:1400
+      }).bindPopup(`<strong>Titik dapur usulan</strong><br>${escapeHtml(area.area)}, ${escapeHtml(area.kabupaten)}<br>${area.schools.length} sekolah pada area sampel`).addTo(transportLayer);
+      sourceMarker.setZIndexOffset(1400);
+      map.fitBounds(L.latLngBounds([[source.lat,source.lng],...area.schools.map(school => [school.lat,school.lng])]), {padding:[55,55],maxZoom:13});
+      status.textContent = `Estimasi dihitung dari titik dapur usulan ke ${area.schools.length} sekolah di ${area.area}. Klik nama sekolah untuk melihat jalurnya.`;
+      return true;
+    }
+
+    async function buildTransportSample() {
+      const area = transportAreas[Number(document.getElementById('transportAreaSelect').value)];
+      const destination = area?.schools.find(school => school.id === transportSelectedSchoolId);
+      const status = document.getElementById('transportStatus');
+      const requestId = ++transportRequestId;
+      transportLayer.clearLayers();
+      if (document.body.classList.contains('school-place-open')) analysisLayer.remove();
+      transportHasRoute = false;
+      document.getElementById('transportDistance').textContent = '—';
+      document.getElementById('transportEta').textContent = '—';
+      document.getElementById('routeInstructions').innerHTML = '';
+      document.getElementById('btnGoogleMapsRoute').classList.remove('visible');
+      if (!area || !area.schools.length || !destination) {
+        status.textContent = 'Pilih area dan sekolah tujuan terlebih dahulu.';
+        document.getElementById('placeRouteStatus').textContent = status.textContent;
+        return;
+      }
+
+      const totalWeight = area.schools.reduce((sum, school) => sum + Math.max(school.siswa, 1), 0);
+      const areaKitchenPoint = {
+        lat:area.schools.reduce((sum, school) => sum + school.lat * Math.max(school.siswa, 1), 0) / totalWeight,
+        lng:area.schools.reduce((sum, school) => sum + school.lng * Math.max(school.siswa, 1), 0) / totalWeight
+      };
+      const source = transportOrigin && getDistanceKm(transportOrigin.lat,transportOrigin.lng,destination.lat,destination.lng) <= 10
+        ? transportOrigin
+        : areaKitchenPoint;
+      document.getElementById('routeEndpoints').textContent = `Dapur Satelit usulan → ${destination.nama}`;
+      const destinations = [destination];
+      const waypoints = [source, ...destinations];
+
+      const sourceMarker = L.marker([source.lat,source.lng], { icon:createKitchenIcon(getKitchenRecommendation(area.schools.reduce((sum,s) => sum + s.siswa,0))), zIndexOffset:3000 })
+        .bindPopup(`<strong>Titik dapur usulan</strong><br>${escapeHtml(area.area)}, ${escapeHtml(area.kabupaten)}<br>${area.schools.length} sekolah dalam area`)
+        .addTo(transportLayer);
+
+      destinations.forEach(school => L.marker([school.lat,school.lng], {
+        icon:createSchoolIcon(school,false,true), zIndexOffset:2900, title:school.nama
+      }).bindPopup(`<strong>${escapeHtml(school.nama)}</strong><br>${escapeHtml(school.kecamatan)}, ${escapeHtml(school.kabupaten)}<br>${school.siswa.toLocaleString('id-ID')} siswa`).addTo(transportLayer));
+
+      const bounds = L.latLngBounds(waypoints.map(point => [point.lat,point.lng]));
+      map.fitBounds(bounds, { padding:[55,55], maxZoom:13 });
+      status.textContent = `Memuat rute ${getTransportModeLabel()} dan simbol jalan/sungai di ${area.area}…`;
+      document.getElementById('placeRouteMetric').textContent = 'Menghitung jarak dan waktu…';
+      document.getElementById('placeRouteStatus').textContent = 'Sedang mencari jalur dari dapur ke sekolah.';
+
+      const obstaclePromise = loadTransportObstacles(source.lat,source.lng,destination.lat,destination.lng,requestId)
+        .then(obstacles => `${obstacles.river} sungai, ${obstacles.path} jalan setapak, ${obstacles.bridge} jembatan, ${obstacles.ferry} lintasan feri`)
+        .catch(error => {
+          console.warn('Transport obstacle loading failed:',error);
+          return 'data simbol OSM tidak berhasil dimuat';
+        });
+
+      let routeSummary = '';
+      if (isRoadTransportMode()) {
+        try {
+          const routeResult = await fetchRoadRoute(waypoints);
+          const data = routeResult.data;
+          if (requestId !== transportRequestId) return;
+          const route = data.routes[0];
+          drawNavigationRoute(route.geometry.coordinates,route.distance,route.duration);
+          const routeBounds = L.latLngBounds([
+            [source.lat,source.lng], [destination.lat,destination.lng],
+            ...route.geometry.coordinates.map(([lng,lat]) => [lat,lng])
+          ]);
+          const fitRouteToMap = () => {
+            if (requestId !== transportRequestId) return;
+            map.invalidateSize({pan:false});
+            const mobile = window.matchMedia('(max-width: 720px)').matches;
+            const hasPlaceCard = document.body.classList.contains('school-place-open');
+            const topLeft = mobile ? [35,35] : (hasPlaceCard ? [410,65] : [65,65]);
+            const bottomRight = mobile && hasPlaceCard
+              ? [35,Math.ceil(window.innerHeight * 0.64)]
+              : [65,65];
+            map.fitBounds(routeBounds,{paddingTopLeft:topLeft,paddingBottomRight:bottomRight,maxZoom:14});
+          };
+          window.setTimeout(fitRouteToMap,120);
+          routeSummary = `Rute ${getTransportModeLabel()} dari ${routeResult.provider}: ${(route.distance/1000).toFixed(1)} km, estimasi ${formatTravelTime(route.duration/60)}. Estimasi jaringan jalan belum memakai trafik langsung.`;
+          document.getElementById('transportDistance').textContent = `${(route.distance/1000).toFixed(1)} km`;
+          document.getElementById('transportEta').textContent = formatTravelTime(route.duration/60);
+          document.getElementById('placeRouteMetric').textContent = `${(route.distance/1000).toFixed(1)} km · ${formatTravelTime(route.duration/60)}`;
+          const googleMapsUrl = new URL('https://www.google.com/maps/dir/');
+          googleMapsUrl.search = new URLSearchParams({
+            api:'1', origin:`${source.lat},${source.lng}`,
+            destination:`${destination.lat},${destination.lng}`,
+            travelmode:transportMode === 'motorcycle' ? 'two-wheeler' : 'driving'
+          }).toString();
+          const googleMapsLink = document.getElementById('btnGoogleMapsRoute');
+          googleMapsLink.href = googleMapsUrl.toString();
+          googleMapsLink.textContent = `↗ Buka rute ${getTransportModeLabel()} di Google Maps`;
+          googleMapsLink.classList.add('visible');
+          renderRouteInstructions(route);
+          document.getElementById('placeRouteInstructions').innerHTML = document.getElementById('routeInstructions').innerHTML;
+          transportEstimates.set(destination.id, {
+            distance:route.distance, duration:route.duration,
+            distanceText:`${(route.distance/1000).toFixed(1)} km`, durationText:formatTravelTime(route.duration/60)
+          });
+          renderTransportSchoolList(area.schools);
+        } catch (error) {
+          if (requestId !== transportRequestId) return;
+          routeSummary = 'Rute jalan tidak tersedia untuk pasangan titik ini. Tidak ada garis perkiraan yang ditampilkan.';
+          document.getElementById('transportDistance').textContent = '—';
+          document.getElementById('transportEta').textContent = '—';
+          document.getElementById('placeRouteMetric').textContent = 'Jalur darat tidak ditemukan';
+          document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Coba buka rute di Google Maps atau pilih sekolah lain.</div>';
+        }
+      } else {
+        const directKm = getDistanceKm(source.lat, source.lng, destination.lat, destination.lng);
+        const estimateKm = transportMode === 'sea' ? directKm * 1.35 : directKm;
+        const estimateMinutes = transportMode === 'sea' ? (estimateKm / 22) * 60 : 35 + (estimateKm / 500) * 60;
+        drawIndicativeRoute([[source.lat,source.lng],[destination.lat,destination.lng]],estimateKm,estimateMinutes);
+        routeSummary = transportMode === 'sea'
+          ? 'Perkiraan laut berupa garis langsung; belum mengikuti pelabuhan, jadwal kapal, atau jalur navigasi.'
+          : 'Perkiraan udara berupa garis langsung; belum mencakup bandara, jadwal, atau koridor penerbangan.';
+        document.getElementById('transportDistance').textContent = `±${estimateKm.toFixed(1)} km`;
+        document.getElementById('transportEta').textContent = `±${formatTravelTime(estimateMinutes)}`;
+        document.getElementById('placeRouteMetric').textContent = `±${estimateKm.toFixed(1)} km · ±${formatTravelTime(estimateMinutes)}`;
+        document.getElementById('routeInstructions').innerHTML = '<div class="detail-empty">Petunjuk belok belum tersedia untuk estimasi moda ini.</div>';
+        document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Perkiraan langsung. Belum menghitung pelabuhan, bandara, jadwal, atau jalur navigasi.</div>';
+        document.getElementById('btnGoogleMapsRoute').classList.remove('visible');
+        transportEstimates.set(destination.id, {
+          distance:estimateKm*1000, duration:estimateMinutes*60,
+          distanceText:`±${estimateKm.toFixed(1)} km`, durationText:`±${formatTravelTime(estimateMinutes)}`
+        });
+        renderTransportSchoolList(area.schools);
+      }
+      if (requestId !== transportRequestId) return;
+      transportHasRoute = true;
+      const obstacleSummary = await obstaclePromise;
+      if (requestId !== transportRequestId) return;
+      status.textContent = `${routeSummary} Simbol OSM sekitar titik dapur: ${obstacleSummary}.`;
+      document.getElementById('placeRouteStatus').textContent = routeSummary;
+    }
+
+    function renderRouteInstructions(route) {
+      const list = document.getElementById('routeInstructions');
+      const steps = (route.legs || []).flatMap(leg => leg.steps || []);
+      if (!steps.length) {
+        list.innerHTML = '<div class="detail-empty">Petunjuk belok tidak tersedia untuk jalur ini.</div>';
+        return;
+      }
+      const action = {
+        depart:'Mulai perjalanan', arrive:'Tiba di tujuan', turn:'Belok', continue:'Lanjutkan',
+        merge:'Gabung ke jalan', fork:'Pilih percabangan', endofroad:'Di ujung jalan, belok',
+        roundabout:'Masuk bundaran', rotary:'Lewati bundaran', ramp:'Ambil jalur ramp',
+        onramp:'Masuk ke ramp', offramp:'Keluar dari ramp', newname:'Lanjut ke jalan'
+      };
+      const side = { left:'kiri', right:'kanan', straight:'lurus', slightleft:'sedikit ke kiri', slightright:'sedikit ke kanan', sharpleft:'tajam ke kiri', sharpright:'tajam ke kanan', uturn:'putar balik' };
+      list.innerHTML = steps.map((step,index) => {
+        const type = String(step.maneuver?.type || 'continue').toLowerCase();
+        const modifier = String(step.maneuver?.modifier || '').toLowerCase().replace(/ /g,'');
+        const direction = ['depart','arrive'].includes(type) ? '' : side[modifier];
+        let instruction = [action[type] || 'Lanjutkan', direction].filter(Boolean).join(' ');
+        if (type === 'roundabout' && step.maneuver?.exit) instruction += ` di pintu keluar ${step.maneuver.exit}`;
+        const street = step.name ? ` ke ${escapeHtml(step.name)}` : '';
+        const distance = step.distance >= 1000 ? `${(step.distance/1000).toFixed(1)} km` : `${Math.round(step.distance || 0)} m`;
+        return `<div class="route-step"><span class="route-step-number">${index + 1}</span><span class="route-step-text">${instruction}${street}</span><span class="route-step-distance">${distance}</span></div>`;
+      }).join('');
+    }
+
+    function openSchoolRoute(school, showRouteChoices = false) {
+      selectedSchool = school;
+      updateAnalysis();
+      transportOrigin = currentKitchenPoint ? { ...currentKitchenPoint } : null;
+      let areaIndex = transportAreas.findIndex(area => area.schools.some(item => item.id === school.id));
+      if (areaIndex < 0) {
+        const areaName = school.kecamatan || school.kabupaten || 'Wilayah tidak diketahui';
+        const schools = currentFiltered.filter(item =>
+          (item.kecamatan || item.kabupaten || 'Wilayah tidak diketahui') === areaName &&
+          item.kabupaten === school.kabupaten && item.provinsi === school.provinsi
+        );
+        const selectedArea = { area:areaName, kabupaten:school.kabupaten, provinsi:school.provinsi, schools:schools.length ? schools : [school] };
+        transportAreas = [selectedArea, ...transportAreas.slice(0,4)];
+        renderTransportAreaOptions(transportAreas);
+        areaIndex = 0;
+      }
+
+      document.getElementById('transportAreaSelect').value = String(areaIndex);
+      transportSelectedSchoolId = school.id;
+      transportEstimates.clear();
+      renderTransportSchoolOptions(transportAreas[areaIndex], school.id);
+      transportRequestId++;
+      transportHasRoute = false;
+      transportLayer.clearLayers();
+      document.getElementById('transportDistance').textContent = '—';
+      document.getElementById('transportEta').textContent = '—';
+      document.getElementById('routeInstructions').innerHTML = '';
+      document.getElementById('routeEndpoints').textContent = `Dapur Satelit usulan → ${school.nama}`;
+      document.getElementById('placeHeadName').textContent = school.nama || 'Sekolah';
+      document.getElementById('placeSchoolName').textContent = school.nama || 'Sekolah';
+      document.getElementById('placeSchoolLocation').textContent = [school.desa, school.kecamatan, school.kabupaten, school.provinsi].filter(Boolean).join(', ');
+      document.getElementById('placeJenjang').textContent = school.jenjang || 'Jenjang tidak diketahui';
+      const statusBadge = document.getElementById('placeStatus');
+      statusBadge.hidden = !school.statusRpjmn;
+      statusBadge.textContent = school.statusRpjmn || '';
+      document.getElementById('placeStudents').textContent = `${school.siswa.toLocaleString('id-ID')} siswa`;
+      document.getElementById('placeNpsn').textContent = school.npsn || '—';
+      document.getElementById('placeRoutePanel').hidden = !showRouteChoices;
+      document.querySelectorAll('.place-mode').forEach(button => button.classList.toggle('active', button.dataset.placeMode === transportMode));
+      document.getElementById('placeRouteMetric').textContent = 'Pilih moda untuk melihat estimasi';
+      document.getElementById('placeRouteStatus').textContent = 'Rute dimulai dari titik dapur usulan di area sekolah ini.';
+      document.getElementById('placeRouteInstructions').innerHTML = '';
+      document.getElementById('btnGoogleMapsRoute').classList.remove('visible');
+      document.body.classList.add('school-place-open');
+      analysisLayer.remove();
+      document.getElementById('schoolPlaceCard').classList.add('open');
+      map.closePopup();
+      setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    window.openSchoolRouteFromPopup = function(id) {
+      const school = currentFiltered.find(item => item.id === Number(id));
+      if (school) openSchoolRoute(school, true);
+    };
+
+    document.getElementById('btnOpenPlaceRoute').addEventListener('click', () => {
+      document.getElementById('placeRoutePanel').hidden = false;
+      document.getElementById('placeRouteStatus').textContent = 'Pilih Motor, Mobil, Laut, atau Udara untuk menampilkan jalur.';
+    });
+    document.querySelectorAll('.place-mode').forEach(button => button.addEventListener('click', () => {
+      transportMode = button.dataset.placeMode;
+      document.querySelectorAll('.place-mode').forEach(modeButton => modeButton.classList.toggle('active', modeButton === button));
+      document.querySelectorAll('.transport-mode').forEach(modeButton => modeButton.classList.toggle('active', modeButton.dataset.mode === transportMode));
+      document.getElementById('placeRouteStatus').textContent = 'Menghitung rute dan estimasi…';
+      buildTransportSample();
+    }));
+    document.getElementById('btnCloseSchoolPlace').addEventListener('click', () => {
+      transportRequestId++;
+      transportLayer.clearLayers();
+      document.body.classList.remove('school-place-open');
+      document.getElementById('schoolPlaceCard').classList.remove('open');
+      analysisLayer.addTo(map);
+      updateAnalysis();
+      setTimeout(() => map.invalidateSize(), 100);
+    });
+
+    function formatTravelTime(minutes) {
+      if (!Number.isFinite(minutes)) return '—';
+      const rounded = Math.max(1, Math.round(minutes));
+      const hours = Math.floor(rounded / 60);
+      const remainder = rounded % 60;
+      return hours ? `${hours} jam ${remainder} mnt` : `${remainder} mnt`;
+    }
+
     // Event Listeners
     let viewUpdateTimer = null;
     map.on('moveend zoomend', () => {
@@ -1539,6 +2362,7 @@
     document.getElementById('radius-slider').addEventListener('input', function() {
       radiusKm = parseFloat(this.value);
       document.getElementById('radius-value').textContent = radiusKm.toFixed(1) + ' km';
+      computeKitchenTotals(currentFiltered, radiusKm);
       updateAnalysis();
     });
 
@@ -1547,6 +2371,33 @@
       this.classList.toggle('is-off', !showLines);
       document.getElementById('toggleLinesText').textContent = showLines ? 'Garis: Aktif' : 'Garis: Nonaktif';
       updateAnalysis();
+    });
+
+    document.querySelectorAll('.transport-mode').forEach(button => button.addEventListener('click', () => {
+      transportMode = button.dataset.mode;
+      document.querySelectorAll('.transport-mode').forEach(modeButton => modeButton.classList.toggle('active', modeButton === button));
+      if (transportAreas.length) {
+        calculateTransportEstimates().then(hasEstimates => {
+          if (hasEstimates) buildTransportSample();
+        });
+      }
+    }));
+    document.getElementById('btnBuildTransport').addEventListener('click', () => {
+      calculateTransportEstimates().then(hasEstimates => {
+        if (hasEstimates) buildTransportSample();
+      });
+    });
+    document.getElementById('transportAreaSelect').addEventListener('change', () => {
+      const area = transportAreas[Number(document.getElementById('transportAreaSelect').value)];
+      transportOrigin = null;
+      transportEstimates.clear();
+      renderTransportSchoolOptions(area);
+      transportRequestId++;
+      transportHasRoute = false;
+      transportLayer.clearLayers();
+      document.getElementById('transportDistance').textContent = '—';
+      document.getElementById('transportEta').textContent = '—';
+      document.getElementById('transportStatus').textContent = 'Area berubah. Hitung estimasi untuk semua sekolah.';
     });
 
     document.getElementById('filterProvinsi').addEventListener('change', () => {
