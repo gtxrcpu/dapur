@@ -1871,14 +1871,25 @@
       });
     }
 
-    function drawNavigationRoute(coordinates, distanceMeters, durationSeconds) {
+    function drawNavigationRoute(coordinates, distanceMeters, durationSeconds, palette = 'road', accessPoints = []) {
       const latlngs = coordinates.map(([lng,lat]) => [lat,lng]);
+      const routeColor = palette === 'sea' ? '#087eae' : '#2525d8';
+      accessPoints.forEach(access => {
+        L.polyline([access.from,access.to], {
+          pane:'routeLinePane',color:'#ffffff',weight:10,opacity:.98,
+          lineCap:'round',lineJoin:'round',interactive:false
+        }).addTo(transportLayer);
+        L.polyline([access.from,access.to], {
+          pane:'routeLinePane',color:routeColor,weight:6,opacity:.9,
+          lineCap:'round',lineJoin:'round',interactive:false
+        }).addTo(transportLayer);
+      });
       L.polyline(latlngs, {
         pane:'routeLinePane', color:'#ffffff', weight:14, opacity:.98,
         lineCap:'round', lineJoin:'round', interactive:false
       }).addTo(transportLayer);
       L.polyline(latlngs, {
-        pane:'routeLinePane', color:'#2525d8', weight:10, opacity:1,
+        pane:'routeLinePane', color:routeColor, weight:10, opacity:1,
         lineCap:'round', lineJoin:'round', interactive:false
       }).addTo(transportLayer);
       L.polyline(latlngs, {
@@ -1893,8 +1904,55 @@
       L.marker(midpoint,{icon:labelIcon,interactive:false,zIndexOffset:2600}).addTo(transportLayer);
     }
 
+    function getRouteAccessPoints(data, requestedPoints) {
+      return (data.waypoints || []).flatMap((waypoint,index) => {
+        const location = waypoint.location;
+        if (!Array.isArray(location) || location.length < 2 || !requestedPoints[index]) return [];
+        const distance = Number(waypoint.distance) || getDistanceKm(
+          requestedPoints[index].lat,requestedPoints[index].lng,location[1],location[0]
+        ) * 1000;
+        if (distance < 30) return [];
+        return [{from:[requestedPoints[index].lat,requestedPoints[index].lng],to:[location[1],location[0]],distance}];
+      });
+    }
+
+    function decodePolyline6(encoded) {
+      const points = [];
+      let index = 0;
+      let lat = 0;
+      let lng = 0;
+      while (index < encoded.length) {
+        const values = [];
+        for (let coordinate = 0; coordinate < 2; coordinate++) {
+          let result = 0;
+          let shift = 0;
+          let byte;
+          do {
+            byte = encoded.charCodeAt(index++) - 63;
+            result |= (byte & 0x1f) << shift;
+            shift += 5;
+          } while (byte >= 0x20 && index < encoded.length);
+          values.push(result & 1 ? ~(result >> 1) : result >> 1);
+        }
+        lat += values[0];
+        lng += values[1];
+        points.push([lng / 1e6,lat / 1e6]);
+      }
+      return points;
+    }
+
+    function getRouteFeatures(route) {
+      const steps = (route.legs || []).flatMap(leg => leg.steps || []);
+      const classes = steps.flatMap(step => (step.intersections || []).flatMap(intersection => intersection.classes || []));
+      return {
+        ferry:classes.includes('ferry') || steps.some(step => step.ferry === true || /ferry|feri/i.test(`${step.name || ''} ${step.mode || ''} ${step.ref || ''}`)),
+        toll:classes.includes('toll') || steps.some(step => step.toll === true),
+        motorway:classes.includes('motorway') || steps.some(step => step.highway === true)
+      };
+    }
+
     function drawIndicativeRoute(latlngs, distanceKm, durationMinutes) {
-      const color = transportMode === 'sea' ? '#0284c7' : '#7c3aed';
+      const color = '#7c3aed';
       L.polyline(latlngs,{pane:'routeLinePane',color:'#fff',weight:12,opacity:.96,lineCap:'round',lineJoin:'round',interactive:false}).addTo(transportLayer);
       L.polyline(latlngs,{pane:'routeLinePane',color,weight:7,opacity:1,lineCap:'round',lineJoin:'round',interactive:false}).addTo(transportLayer);
       const midpoint = latlngs[Math.floor(latlngs.length/2)];
@@ -1925,12 +1983,12 @@
             const snapDistance = Math.max(...data.waypoints.map(point => Number(point.distance) || 0));
             const candidate = { data, provider:index === 0 ? 'OSRM' : 'FOSSGIS OSRM', snapDistance };
             if (!best || candidate.snapDistance < best.snapDistance) best = candidate;
-            if (candidate.snapDistance <= 250) return candidate;
+            if (candidate.snapDistance <= 1500 && (transportMode !== 'sea' || getRouteFeatures(data.routes[0]).ferry)) return candidate;
           } catch (error) {
             lastError = error;
           }
         }
-        if (best && best.snapDistance <= 250) return best;
+        if (best && best.snapDistance <= 1500 && (transportMode !== 'sea' || getRouteFeatures(best.data.routes[0]).ferry)) return best;
       }
 
       try {
@@ -1941,25 +1999,44 @@
             locations:coordinates.map(point => ({lat:point.lat,lon:point.lng})),
             costing:useMotorcycleProfile ? 'motor_scooter' : 'auto',
             costing_options:useMotorcycleProfile ? {motor_scooter:{top_speed:45,use_primary:0.45}} : undefined,
-            units:'kilometers',format:'osrm',shape_format:'geojson',
-            language:'id-ID'
+            units:'kilometers',language:'id-ID'
           })
         });
         const data = await response.json();
-        const route = data.routes?.[0];
-        const shape = route?.geometry?.coordinates;
-        if (!response.ok || data.code !== 'Ok' || !shape?.length) throw new Error(data.error || data.message || 'Rute Valhalla tidak ditemukan');
+        const trip = data.trip;
+        const shape = trip?.legs?.[0]?.shape ? decodePolyline6(trip.legs[0].shape) : [];
+        if (!response.ok || !shape.length || !trip?.summary) throw new Error(data.error || data.message || 'Rute Valhalla tidak ditemukan');
+        const route = {
+          geometry:{coordinates:shape},
+          distance:trip.summary.length * 1000,
+          duration:trip.summary.time,
+          legs:(trip.legs || []).map(leg => ({
+            steps:(leg.maneuvers || []).map(maneuver => ({
+              instruction:maneuver.instruction || '',
+              name:(maneuver.street_names || [])[0] || '',
+              distance:(maneuver.length || 0) * 1000,
+              duration:maneuver.time || 0,
+              toll:maneuver.toll === true,
+              highway:maneuver.highway === true,
+              ferry:maneuver.ferry === true,
+              maneuver:{type:'continue'}
+            }))
+          }))
+        };
+        const waypoints = coordinates.map((point,index) => {
+          const snapped = index === 0 ? shape[0] : shape[shape.length - 1];
+          return {
+            location:snapped,
+            distance:getDistanceKm(point.lat,point.lng,snapped[1],snapped[0]) * 1000
+          };
+        });
+        const normalizedData = {routes:[route],waypoints};
         const candidate = {
           provider:useMotorcycleProfile ? 'Valhalla motor' : 'Valhalla mobil', snapDistance:Infinity,
-          data
+          data:normalizedData
         };
-        const first = shape[0];
-        const last = shape[shape.length - 1];
-        candidate.snapDistance = Math.max(
-          getDistanceKm(coordinates[0].lat,coordinates[0].lng,first[1],first[0]) * 1000,
-          getDistanceKm(coordinates.at(-1).lat,coordinates.at(-1).lng,last[1],last[0]) * 1000
-        );
-        if (candidate.snapDistance <= 250) return candidate;
+        candidate.snapDistance = Math.max(...waypoints.map(waypoint => waypoint.distance));
+        if (candidate.snapDistance <= 1500 && (transportMode !== 'sea' || getRouteFeatures(route).ferry)) return candidate;
       } catch (error) {
         lastError = error;
       }
@@ -2085,9 +2162,15 @@
         }
       } else {
         area.schools.forEach(school => {
-          const directKm = getDistanceKm(source.lat,source.lng,school.lat,school.lng);
-          const distanceKm = transportMode === 'sea' ? directKm * 1.35 : directKm;
-          const minutes = transportMode === 'sea' ? (distanceKm / 22) * 60 : 35 + (distanceKm / 500) * 60;
+          if (transportMode === 'sea') {
+            transportEstimates.set(school.id, {
+              distance:null,duration:null,
+              distanceText:'Periksa jalur feri',durationText:'â€”'
+            });
+            return;
+          }
+          const distanceKm = getDistanceKm(source.lat,source.lng,school.lat,school.lng);
+          const minutes = 35 + (distanceKm / 500) * 60;
           transportEstimates.set(school.id, {
             distance:distanceKm * 1000,
             duration:minutes * 60,
@@ -2167,7 +2250,10 @@
           const data = routeResult.data;
           if (requestId !== transportRequestId) return;
           const route = data.routes[0];
-          drawNavigationRoute(route.geometry.coordinates,route.distance,route.duration);
+          const accessPoints = getRouteAccessPoints(routeResult.data,waypoints);
+          const accessDistance = accessPoints.reduce((sum,access) => sum + access.distance,0);
+          drawNavigationRoute(route.geometry.coordinates,route.distance,route.duration,'road',accessPoints);
+          const routeFeatures = getRouteFeatures(route);
           const routeBounds = L.latLngBounds([
             [source.lat,source.lng], [destination.lat,destination.lng],
             ...route.geometry.coordinates.map(([lng,lat]) => [lat,lng])
@@ -2184,7 +2270,11 @@
             map.fitBounds(routeBounds,{paddingTopLeft:topLeft,paddingBottomRight:bottomRight,maxZoom:14});
           };
           window.setTimeout(fitRouteToMap,120);
-          routeSummary = `Rute ${getTransportModeLabel()} dari ${routeResult.provider}: ${(route.distance/1000).toFixed(1)} km, estimasi ${formatTravelTime(route.duration/60)}. Estimasi jaringan jalan belum memakai trafik langsung.`;
+          const roadNote = transportMode === 'motorcycle'
+            ? 'Profil motor skuter, tanpa trafik langsung.'
+            : `Tol ${routeFeatures.toll ? 'terdeteksi' : 'tidak terdeteksi pada data rute'}${routeFeatures.motorway ? '; jalan bebas hambatan terdeteksi' : ''}. Tanpa trafik langsung.`;
+          const accessNote = accessDistance > 0 ? ` Akses pendek ke jalan terdekat ${Math.round(accessDistance)} m; jarak dan ETA jaringan utama tidak memasukkan bagian ini.` : '';
+          routeSummary = `Rute ${getTransportModeLabel()} dari ${routeResult.provider}: ${(route.distance/1000).toFixed(1)} km, estimasi ${formatTravelTime(route.duration/60)}. ${roadNote}${accessNote}`;
           document.getElementById('transportDistance').textContent = `${(route.distance/1000).toFixed(1)} km`;
           document.getElementById('transportEta').textContent = formatTravelTime(route.duration/60);
           document.getElementById('placeRouteMetric').textContent = `${(route.distance/1000).toFixed(1)} km · ${formatTravelTime(route.duration/60)}`;
@@ -2214,13 +2304,58 @@
           document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Coba buka rute di Google Maps atau pilih sekolah lain.</div>';
         }
       } else {
+        if (transportMode === 'sea') {
+          document.getElementById('btnGoogleMapsRoute').classList.remove('visible');
+          let seaRoute = null;
+          let seaRouteData = null;
+          try {
+            const routeResult = await fetchRoadRoute(waypoints);
+            if (requestId !== transportRequestId) return;
+            seaRouteData = routeResult.data;
+            seaRoute = routeResult.data.routes[0];
+            if (!getRouteFeatures(seaRoute).ferry) seaRoute = null;
+          } catch (error) {
+            console.warn('Ferry route unavailable:',error);
+          }
+
+          if (seaRoute) {
+            const accessPoints = getRouteAccessPoints(seaRouteData,waypoints);
+            const accessDistance = accessPoints.reduce((sum,access) => sum + access.distance,0);
+            drawNavigationRoute(seaRoute.geometry.coordinates,seaRoute.distance,seaRoute.duration,'sea',accessPoints);
+            const accessNote = accessDistance > 0 ? ` Akses pendek ke jalan terdekat ${Math.round(accessDistance)} m.` : '';
+            routeSummary = `Rute mengikuti jaringan jalan dengan segmen feri: ${(seaRoute.distance/1000).toFixed(1)} km, estimasi ${formatTravelTime(seaRoute.duration/60)}. Jadwal kapal dan kondisi langsung tidak tersedia.${accessNote}`;
+            document.getElementById('transportDistance').textContent = `${(seaRoute.distance/1000).toFixed(1)} km`;
+            document.getElementById('transportEta').textContent = formatTravelTime(seaRoute.duration/60);
+            document.getElementById('placeRouteMetric').textContent = `${(seaRoute.distance/1000).toFixed(1)} km Â· ${formatTravelTime(seaRoute.duration/60)}`;
+            document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Jalur mengikuti segmen feri yang terdata di OpenStreetMap. Jadwal kapal belum tersedia.</div>';
+            document.getElementById('routeInstructions').innerHTML = '<div class="detail-empty">Jadwal keberangkatan feri tidak tersedia.</div>';
+            map.fitBounds(L.latLngBounds(seaRoute.geometry.coordinates.map(([lng,lat]) => [lat,lng])),{padding:[65,65],maxZoom:14});
+            transportEstimates.set(destination.id,{
+              distance:seaRoute.distance,duration:seaRoute.duration,
+              distanceText:`${(seaRoute.distance/1000).toFixed(1)} km`,durationText:formatTravelTime(seaRoute.duration/60)
+            });
+            renderTransportSchoolList(area.schools);
+          } else {
+            routeSummary = 'Rute laut tidak tersedia: data OpenStreetMap tidak menunjukkan lintasan feri untuk pasangan lokasi ini. Garis dan ETA laut tidak ditampilkan.';
+            document.getElementById('transportDistance').textContent = 'â€”';
+            document.getElementById('transportEta').textContent = 'â€”';
+            document.getElementById('placeRouteMetric').textContent = 'Rute laut tidak tersedia';
+            document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Lokasi ini tidak memiliki jalur feri yang terdata. Pilih motor atau mobil untuk rute darat.</div>';
+            transportEstimates.set(destination.id,{distance:null,duration:null,distanceText:'Tidak ada jalur feri',durationText:'â€”'});
+            renderTransportSchoolList(area.schools);
+          }
+          transportHasRoute = Boolean(seaRoute);
+          const obstacleSummary = await obstaclePromise;
+          if (requestId !== transportRequestId) return;
+          status.textContent = `${routeSummary} Simbol OSM sekitar titik dapur: ${obstacleSummary}.`;
+          document.getElementById('placeRouteStatus').textContent = routeSummary;
+          return;
+        }
         const directKm = getDistanceKm(source.lat, source.lng, destination.lat, destination.lng);
-        const estimateKm = transportMode === 'sea' ? directKm * 1.35 : directKm;
-        const estimateMinutes = transportMode === 'sea' ? (estimateKm / 22) * 60 : 35 + (estimateKm / 500) * 60;
+        const estimateKm = directKm;
+        const estimateMinutes = 35 + (estimateKm / 500) * 60;
         drawIndicativeRoute([[source.lat,source.lng],[destination.lat,destination.lng]],estimateKm,estimateMinutes);
-        routeSummary = transportMode === 'sea'
-          ? 'Perkiraan laut berupa garis langsung; belum mengikuti pelabuhan, jadwal kapal, atau jalur navigasi.'
-          : 'Perkiraan udara berupa garis langsung; belum mencakup bandara, jadwal, atau koridor penerbangan.';
+        routeSummary = 'Perkiraan udara berupa garis langsung; belum mencakup bandara, jadwal, atau koridor penerbangan.';
         document.getElementById('transportDistance').textContent = `±${estimateKm.toFixed(1)} km`;
         document.getElementById('transportEta').textContent = `±${formatTravelTime(estimateMinutes)}`;
         document.getElementById('placeRouteMetric').textContent = `±${estimateKm.toFixed(1)} km · ±${formatTravelTime(estimateMinutes)}`;
@@ -2234,7 +2369,7 @@
         renderTransportSchoolList(area.schools);
       }
       if (requestId !== transportRequestId) return;
-      transportHasRoute = true;
+      transportHasRoute = !routeSummary.includes('tidak tersedia');
       const obstacleSummary = await obstaclePromise;
       if (requestId !== transportRequestId) return;
       status.textContent = `${routeSummary} Simbol OSM sekitar titik dapur: ${obstacleSummary}.`;
@@ -2259,7 +2394,9 @@
         const type = String(step.maneuver?.type || 'continue').toLowerCase();
         const modifier = String(step.maneuver?.modifier || '').toLowerCase().replace(/ /g,'');
         const direction = ['depart','arrive'].includes(type) ? '' : side[modifier];
-        let instruction = [action[type] || 'Lanjutkan', direction].filter(Boolean).join(' ');
+        let instruction = step.instruction
+          ? escapeHtml(step.instruction)
+          : [action[type] || 'Lanjutkan', direction].filter(Boolean).join(' ');
         if (type === 'roundabout' && step.maneuver?.exit) instruction += ` di pintu keluar ${step.maneuver.exit}`;
         const street = step.name ? ` ke ${escapeHtml(step.name)}` : '';
         const distance = step.distance >= 1000 ? `${(step.distance/1000).toFixed(1)} km` : `${Math.round(step.distance || 0)} m`;
