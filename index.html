@@ -517,6 +517,42 @@
     .popup-detail-btn.secondary:hover { background:#334155; }
 
     .transport-card { margin-top:12px; padding:14px; border:1px solid var(--border-light); border-radius:12px; background:linear-gradient(145deg,rgba(30,58,138,.28),rgba(15,23,42,.9)); }
+    .budget-card { margin-top:12px; padding:14px; border:1px solid var(--border-light); border-radius:12px; background:linear-gradient(145deg,rgba(6,78,59,.22),rgba(15,23,42,.94)); }
+    .budget-intro { color:var(--text-muted); font-size:11px; line-height:1.5; margin:5px 0 12px; }
+    .budget-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .budget-field { min-width:0; }
+    .budget-field.full { grid-column:1/-1; }
+    .budget-field label { display:block; color:var(--text-soft); font-size:10.5px; font-weight:650; margin-bottom:4px; }
+    .budget-field input, .budget-field select { width:100%; min-width:0; padding:8px 9px; border:1px solid var(--border); border-radius:7px; background:var(--bg-card); color:var(--text-main); font-size:12px; }
+    .budget-field input:focus, .budget-field select:focus { outline:none; border-color:var(--accent); }
+    .budget-parameters { margin-top:12px; border:1px solid var(--border); border-radius:9px; background:rgba(15,23,42,.75); }
+    .budget-parameters summary { padding:10px; color:var(--text-soft); font-size:11px; font-weight:700; cursor:pointer; }
+    .budget-parameters-body { padding:0 10px 10px; }
+    .budget-results { margin-top:13px; }
+    .budget-summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .budget-summary { padding:10px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); }
+    .budget-summary span { display:block; color:var(--text-muted); font-size:9.5px; }
+    .budget-summary strong { display:block; color:var(--text-main); font-size:13px; margin-top:3px; }
+    .budget-total { margin-top:8px; padding:12px; border:1px solid rgba(16,185,129,.5); border-radius:9px; background:rgba(6,78,59,.28); }
+    .budget-total span { display:block; color:#a7f3d0; font-size:10px; }
+    .budget-total strong { display:block; color:#34d399; font-size:18px; margin-top:3px; }
+    .budget-table-wrap { overflow-x:auto; margin-top:10px; }
+    .budget-table { width:100%; border-collapse:collapse; font-size:10px; }
+    .budget-table th,.budget-table td { padding:7px 6px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; }
+    .budget-table th:first-child,.budget-table td:first-child { text-align:left; }
+    .budget-table th { color:var(--text-muted); font-weight:700; }
+    .budget-mode-selected td { color:#a7f3d0; font-weight:750; }
+    .budget-scenario-list { display:grid; gap:7px; margin-top:10px; }
+    .budget-scenario { padding:9px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); }
+    .budget-scenario.is-selected { border-color:rgba(16,185,129,.7); background:rgba(6,78,59,.2); }
+    .budget-scenario-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--text-main); font-size:11px; font-weight:750; }
+    .budget-scenario-total { color:#a7f3d0; font-size:11px; }
+    .budget-scenario-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:7px; }
+    .budget-scenario-metrics span { display:block; color:var(--text-muted); font-size:9px; }
+    .budget-scenario-metrics strong { display:block; color:var(--text-soft); font-size:10px; margin-top:2px; overflow-wrap:anywhere; }
+    .budget-note { margin-top:9px; color:var(--text-muted); font-size:9.5px; line-height:1.45; }
+    .budget-actions { display:flex; gap:7px; margin-top:10px; }
+    .budget-actions button { flex:1; justify-content:center; }
     .transport-title { font-size:13px; font-weight:750; color:var(--text-main); margin-bottom:4px; }
     .transport-copy { font-size:11px; line-height:1.45; color:var(--text-muted); margin-bottom:11px; }
     .transport-mode-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:9px 0; }
@@ -752,10 +788,11 @@
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="analisis">Analisis Radius</button>
-      <button type="button" class="tab-btn" data-tab="filter">Filter & Wilayah</button>
-      <button type="button" class="tab-btn" data-tab="detail">Detail Sekolah</button>
+      <button type="button" class="tab-btn active" data-tab="analisis">Analisis</button>
+      <button type="button" class="tab-btn" data-tab="filter">Filter</button>
+      <button type="button" class="tab-btn" data-tab="detail">Sekolah</button>
       <button type="button" class="tab-btn" data-tab="transport">Rute</button>
+      <button type="button" class="tab-btn" data-tab="budget">Anggaran</button>
     </div>
 
     <div class="sidebar-content">
@@ -907,6 +944,117 @@
             <span><i class="transport-symbol" style="color:#34d399">━</i>Jalur darat</span>
           </div>
         </div>
+      </div>
+
+      <!-- TAB ANGGARAN IMPLEMENTASI -->
+      <div id="tab-budget" class="tab-pane">
+        <section class="budget-card" style="margin-top:0;">
+          <div class="transport-title">Kalkulator Anggaran Dapur</div>
+          <div class="budget-intro">Pilih kabupaten untuk menghitung kebutuhan dapur berdasarkan jumlah siswa dan radius pengelompokan. Bandingkan proyeksi logistik per moda, lalu unduh rincian CSV.</div>
+          <div class="budget-form-grid">
+            <div class="budget-field full">
+              <label for="budgetProvinceSelect">Provinsi</label>
+              <select id="budgetProvinceSelect"><option value="">Pilih provinsi...</option></select>
+            </div>
+            <div class="budget-field full">
+              <label for="budgetCountySelect">Kabupaten</label>
+              <select id="budgetCountySelect" disabled><option value="">Pilih provinsi dulu...</option></select>
+            </div>
+            <div class="budget-field full">
+              <label for="budgetRadius">Radius pengelompokan sekolah (km)</label>
+              <input id="budgetRadius" type="number" min="0.5" max="50" step="0.5" value="2" />
+            </div>
+            <div class="budget-field full">
+              <label for="budgetModeSelect">Moda untuk total anggaran</label>
+              <select id="budgetModeSelect">
+                <option value="car">Mobil</option>
+                <option value="motorcycle">Motor</option>
+                <option value="sea">Laut</option>
+                <option value="air">Udara</option>
+              </select>
+            </div>
+            <div class="budget-field full">
+              <label for="budgetDistanceModel">Asal estimasi distribusi</label>
+              <select id="budgetDistanceModel">
+                <option value="hub">Hub kabupaten ke tiap sekolah (estimasi utama)</option>
+                <option value="cluster">Dapur tiap klaster ke sekolah satu klaster</option>
+              </select>
+            </div>
+            <div class="budget-field">
+              <label for="budgetHubLat">Latitude hub logistik</label>
+              <input id="budgetHubLat" type="number" step="0.000001" placeholder="Otomatis dari centroid" />
+            </div>
+            <div class="budget-field">
+              <label for="budgetHubLng">Longitude hub logistik</label>
+              <input id="budgetHubLng" type="number" step="0.000001" placeholder="Otomatis dari centroid" />
+            </div>
+            <div class="budget-note budget-field full">Hub otomatis memakai centroid berbobot jumlah siswa. Ganti koordinat ini jika lokasi dapur atau gudang pengiriman sebenarnya sudah diketahui.</div>
+          </div>
+
+          <details class="budget-parameters" open>
+            <summary>Parameter biaya (bisa diubah)</summary>
+            <div class="budget-parameters-body">
+              <div class="budget-form-grid">
+                <div class="budget-field">
+                  <label for="budgetSatelliteMonthly">Satelit / bulan (Rp per dapur)</label>
+                  <input id="budgetSatelliteMonthly" type="number" min="0" step="1000000" value="900000000" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetCentralMonthly">Sentral / bulan (Rp per dapur)</label>
+                  <input id="budgetCentralMonthly" type="number" min="0" step="1000000" value="2400000000" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetTripsPerDay">Trip per sekolah / hari</label>
+                  <input id="budgetTripsPerDay" type="number" min="0" step="1" value="1" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetDaysPerMonth">Hari operasi / bulan</label>
+                  <input id="budgetDaysPerMonth" type="number" min="0" max="31" step="1" value="22" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetTariffMotor">Motor (Rp / km)</label>
+                  <input id="budgetTariffMotor" type="number" min="0" step="500" value="10000" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetFactorMotor">Koreksi jarak motor</label>
+                  <input id="budgetFactorMotor" type="number" min="1" max="5" step="0.05" value="1.35" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetTariffCar">Mobil (Rp / km)</label>
+                  <input id="budgetTariffCar" type="number" min="0" step="500" value="15000" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetFactorCar">Koreksi jarak mobil</label>
+                  <input id="budgetFactorCar" type="number" min="1" max="5" step="0.05" value="1.4" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetTariffSea">Laut (Rp / km)</label>
+                  <input id="budgetTariffSea" type="number" min="0" step="500" value="25000" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetFactorSea">Koreksi jarak laut</label>
+                  <input id="budgetFactorSea" type="number" min="1" max="5" step="0.05" value="1.5" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetTariffAir">Udara (Rp / km)</label>
+                  <input id="budgetTariffAir" type="number" min="0" step="500" value="75000" />
+                </div>
+                <div class="budget-field">
+                  <label for="budgetFactorAir">Koreksi jarak udara</label>
+                  <input id="budgetFactorAir" type="number" min="1" max="5" step="0.05" value="1.1" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="budget-actions">
+            <button type="button" class="map-btn map-btn-primary" id="btnCalculateBudget">Hitung Anggaran</button>
+            <button type="button" class="map-btn" id="btnDownloadBudget" disabled>Unduh CSV</button>
+          </div>
+          <div id="budgetResults" class="budget-results">
+            <div class="budget-note">Pilih provinsi dan kabupaten, lalu klik Hitung Anggaran.</div>
+          </div>
+        </section>
       </div>
     </div>
   </aside>
@@ -1255,6 +1403,7 @@
         jenjangSet.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
 
       updateKabupatenOptions();
+      populateBudgetFilters();
     }
 
     function updateKabupatenOptions() {
@@ -1333,80 +1482,256 @@
       });
     }
 
-    // Hitung Total Usulan Dapur Satelit & Dapur Sentral (Greedy Spatial-Radius Clustering)
-    function computeKitchenTotals(schools, radius) {
-      if (!schools.length) {
-        document.getElementById('statSatelit').textContent = '0';
-        document.getElementById('statSentral').textContent = '0';
-        return;
-      }
+    // Rencana fasilitas dengan aturan kapasitas yang juga dipakai kalkulator anggaran
+    function calculateKitchenPlan(schools, radius, includeClusters = false) {
+      const activeSchools = schools.filter(school => Number.isFinite(school.siswa) && school.siswa > 0);
+      const plan = { satellite:0, central:0, students:0, schools:activeSchools.length, clusters:[] };
+      if (!activeSchools.length) return plan;
 
+      plan.students = activeSchools.reduce((sum,school) => sum + school.siswa,0);
       const cellDeg = Math.max(0.015, radius / 111.0);
       const grid = new Map();
-      const sorted = [...schools].sort((a, b) => b.siswa - a.siswa);
-
-      sorted.forEach((s, idx) => {
-        const gx = Math.floor(s.lat / cellDeg);
-        const gy = Math.floor(s.lng / cellDeg);
-        const key = `${gx},${gy}`;
-        if (!grid.has(key)) grid.set(key, []);
-        grid.get(key).push(idx);
+      const sorted = [...activeSchools].sort((a,b) => b.siswa - a.siswa);
+      sorted.forEach((school,index) => {
+        const key = `${Math.floor(school.lat/cellDeg)},${Math.floor(school.lng/cellDeg)}`;
+        if (!grid.has(key)) grid.set(key,[]);
+        grid.get(key).push(index);
       });
 
       const assigned = new Uint8Array(sorted.length);
-      let totalSatelit = 0;
-      let totalSentral = 0;
-
-      for (let i = 0; i < sorted.length; i++) {
-        if (assigned[i]) continue;
-        assigned[i] = 1;
-        const seed = sorted[i];
+      for (let index = 0; index < sorted.length; index++) {
+        if (assigned[index]) continue;
+        const seed = sorted[index];
+        assigned[index] = 1;
 
         if (seed.siswa > 3000) {
-          const units = Math.floor(seed.siswa / 3000);
-          const rem = seed.siswa % 3000;
-          totalSentral += units + (rem > 300 ? 1 : 0);
-          if (rem > 0 && rem <= 300) totalSatelit += 1;
+          const central = Math.floor(seed.siswa / 3000) + (seed.siswa % 3000 > 300 ? 1 : 0);
+          const satellite = seed.siswa % 3000 > 0 && seed.siswa % 3000 <= 300 ? 1 : 0;
+          plan.central += central;
+          plan.satellite += satellite;
+          if (includeClusters) plan.clusters.push({schools:[seed],students:seed.siswa,central,satellite,lat:seed.lat,lng:seed.lng});
           continue;
         }
 
         const gx = Math.floor(seed.lat / cellDeg);
         const gy = Math.floor(seed.lng / cellDeg);
         const candidates = [];
-
-        for (let dx = -1; dx <= 1; dx++) {
-          for (let dy = -1; dy <= 1; dy++) {
-            const bucket = grid.get(`${gx + dx},${gy + dy}`);
-            if (!bucket) continue;
-            for (const j of bucket) {
-              if (j === i || assigned[j]) continue;
-              const dist = getDistanceKm(seed.lat, seed.lng, sorted[j].lat, sorted[j].lng);
-              if (dist <= radius) {
-                candidates.push({ idx: j, dist, siswa: sorted[j].siswa });
-              }
-            }
+        for (let dx=-1;dx<=1;dx++) for (let dy=-1;dy<=1;dy++) {
+          const bucket = grid.get(`${gx+dx},${gy+dy}`);
+          if (!bucket) continue;
+          for (const candidateIndex of bucket) {
+            if (candidateIndex === index || assigned[candidateIndex]) continue;
+            const candidate = sorted[candidateIndex];
+            const distance = getDistanceKm(seed.lat,seed.lng,candidate.lat,candidate.lng);
+            if (distance <= radius) candidates.push({index:candidateIndex,distance,school:candidate});
           }
         }
-
-        candidates.sort((a, b) => a.dist - b.dist);
-        let clusterSum = seed.siswa;
-
-        for (const c of candidates) {
-          if (clusterSum + c.siswa <= 3000) {
-            clusterSum += c.siswa;
-            assigned[c.idx] = 1;
-          }
+        candidates.sort((a,b) => a.distance-b.distance);
+        let clusterStudents = seed.siswa;
+        const clusterSchools = includeClusters ? [seed] : null;
+        for (const candidate of candidates) {
+          if (clusterStudents + candidate.school.siswa > 3000) continue;
+          clusterStudents += candidate.school.siswa;
+          assigned[candidate.index] = 1;
+          if (includeClusters) clusterSchools.push(candidate.school);
         }
-
-        if (clusterSum <= 300) {
-          totalSatelit += 1;
-        } else {
-          totalSentral += 1;
+        const satellite = clusterStudents <= 300 ? 1 : 0;
+        const central = satellite ? 0 : 1;
+        plan.satellite += satellite;
+        plan.central += central;
+        if (includeClusters) {
+          const weight = clusterSchools.reduce((sum,school) => sum + Math.max(school.siswa,1),0);
+          const lat = clusterSchools.reduce((sum,school) => sum + school.lat*Math.max(school.siswa,1),0)/weight;
+          const lng = clusterSchools.reduce((sum,school) => sum + school.lng*Math.max(school.siswa,1),0)/weight;
+          plan.clusters.push({schools:clusterSchools,students:clusterStudents,central,satellite,lat,lng});
         }
       }
+      return plan;
+    }
 
-      document.getElementById('statSatelit').textContent = totalSatelit.toLocaleString('id-ID');
-      document.getElementById('statSentral').textContent = totalSentral.toLocaleString('id-ID');
+    function computeKitchenTotals(schools, radius) {
+      const plan = calculateKitchenPlan(schools,radius);
+      document.getElementById('statSatelit').textContent = plan.satellite.toLocaleString('id-ID');
+      document.getElementById('statSentral').textContent = plan.central.toLocaleString('id-ID');
+      return plan;
+    }
+
+    const budgetModeDefinitions = [
+      {key:'motorcycle',label:'Motor',tariffId:'budgetTariffMotor',factorId:'budgetFactorMotor'},
+      {key:'car',label:'Mobil',tariffId:'budgetTariffCar',factorId:'budgetFactorCar'},
+      {key:'sea',label:'Laut',tariffId:'budgetTariffSea',factorId:'budgetFactorSea'},
+      {key:'air',label:'Udara',tariffId:'budgetTariffAir',factorId:'budgetFactorAir'}
+    ];
+    let lastBudgetProjection = null;
+
+    function formatRupiah(value) {
+      return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(value) || 0);
+    }
+
+    function populateBudgetFilters() {
+      const provinceSelect = document.getElementById('budgetProvinceSelect');
+      const countySelect = document.getElementById('budgetCountySelect');
+      if (!provinceSelect || !countySelect) return;
+      const previousProvince = provinceSelect.value;
+      const provinces = [...new Set(allSchools.map(school => school.provinsi).filter(Boolean))].sort();
+      provinceSelect.innerHTML = '<option value="">Pilih provinsi...</option>' + provinces.map(province =>
+        `<option value="${escapeHtml(province)}">${escapeHtml(province)}</option>`
+      ).join('');
+      if (provinces.includes(previousProvince)) provinceSelect.value = previousProvince;
+      updateBudgetCountyOptions();
+      if (provinceSelect.value && countySelect.value) {
+        setBudgetHubDefault();
+        calculateSelectedBudget();
+      }
+    }
+
+    function updateBudgetCountyOptions() {
+      const province = document.getElementById('budgetProvinceSelect').value;
+      const countySelect = document.getElementById('budgetCountySelect');
+      const previousCounty = countySelect.value;
+      if (!province) {
+        countySelect.disabled = true;
+        countySelect.innerHTML = '<option value="">Pilih provinsi dulu...</option>';
+        return;
+      }
+      countySelect.disabled = false;
+      const available = allSchools.filter(school => !province || school.provinsi === province);
+      const counties = [...new Set(available.map(school => school.kabupaten).filter(Boolean))].sort();
+      countySelect.innerHTML = '<option value="">Pilih kabupaten...</option>' + counties.map(county =>
+        `<option value="${escapeHtml(county)}">${escapeHtml(county)}</option>`
+      ).join('');
+      if (counties.includes(previousCounty)) countySelect.value = previousCounty;
+    }
+
+    function setBudgetHubDefault() {
+      const province = document.getElementById('budgetProvinceSelect').value;
+      const county = document.getElementById('budgetCountySelect').value;
+      const schools = allSchools.filter(school => school.provinsi === province && school.kabupaten === county);
+      const weight = schools.reduce((sum,school) => sum + Math.max(school.siswa,1),0);
+      const latitude = schools.length ? schools.reduce((sum,school) => sum + school.lat*Math.max(school.siswa,1),0)/weight : NaN;
+      const longitude = schools.length ? schools.reduce((sum,school) => sum + school.lng*Math.max(school.siswa,1),0)/weight : NaN;
+      document.getElementById('budgetHubLat').value = Number.isFinite(latitude) ? latitude.toFixed(6) : '';
+      document.getElementById('budgetHubLng').value = Number.isFinite(longitude) ? longitude.toFixed(6) : '';
+    }
+
+    function getBudgetProjection(province, county) {
+      const schools = allSchools.filter(school => school.provinsi === province && school.kabupaten === county && school.siswa > 0);
+      const radius = Math.min(50,Math.max(0.5,Number(document.getElementById('budgetRadius').value) || 2));
+      const plan = calculateKitchenPlan(schools,radius,true);
+      const satelliteCost = Math.max(0,Number(document.getElementById('budgetSatelliteMonthly').value) || 0);
+      const centralCost = Math.max(0,Number(document.getElementById('budgetCentralMonthly').value) || 0);
+      const tripsPerDay = Math.max(0,Number(document.getElementById('budgetTripsPerDay').value) || 0);
+      const daysPerMonth = Math.min(31,Math.max(0,Number(document.getElementById('budgetDaysPerMonth').value) || 0));
+      const distanceModel = document.getElementById('budgetDistanceModel').value;
+      const facilityMonthly = plan.satellite * satelliteCost + plan.central * centralCost;
+      const totalWeight = schools.reduce((sum,school) => sum + Math.max(school.siswa,1),0);
+      const defaultHub = {
+        lat:schools.length ? schools.reduce((sum,school) => sum + school.lat*Math.max(school.siswa,1),0)/totalWeight : 0,
+        lng:schools.length ? schools.reduce((sum,school) => sum + school.lng*Math.max(school.siswa,1),0)/totalWeight : 0
+      };
+      const hubLatValue = document.getElementById('budgetHubLat').value.trim();
+      const hubLngValue = document.getElementById('budgetHubLng').value.trim();
+      const enteredHubLat = Number(hubLatValue);
+      const enteredHubLng = Number(hubLngValue);
+      const hasEnteredHub = hubLatValue !== '' && hubLngValue !== '' && Number.isFinite(enteredHubLat) && Number.isFinite(enteredHubLng) && enteredHubLat >= -12 && enteredHubLat <= 7 && enteredHubLng >= 90 && enteredHubLng <= 145;
+      const hub = hasEnteredHub ? {lat:enteredHubLat,lng:enteredHubLng} : defaultHub;
+      const baseOneWayKm = distanceModel === 'hub'
+        ? schools.reduce((sum,school) => sum + getDistanceKm(hub.lat,hub.lng,school.lat,school.lng),0)
+        : plan.clusters.reduce((clusterSum,cluster) => clusterSum + cluster.schools.reduce((schoolSum,school) =>
+          schoolSum + getDistanceKm(cluster.lat,cluster.lng,school.lat,school.lng),0),0);
+      const modes = budgetModeDefinitions.map(mode => {
+        const tariff = Math.max(0,Number(document.getElementById(mode.tariffId).value) || 0);
+        const factor = Math.min(5,Math.max(1,Number(document.getElementById(mode.factorId).value) || 1));
+        const monthlyKm = baseOneWayKm * 2 * factor * tripsPerDay * daysPerMonth;
+        const logisticsMonthly = monthlyKm * tariff;
+        return { ...mode,tariff,factor,monthlyKm,logisticsMonthly,totalMonthly:facilityMonthly+logisticsMonthly };
+      });
+      const hubInputInvalid = (hubLatValue !== '' || hubLngValue !== '') && !hasEnteredHub;
+      return {province,county,schools:schools.length,students:plan.students,radius,plan,facilityMonthly,baseOneWayKm,distanceModel,hub,hubInputInvalid,tripsPerDay,daysPerMonth,modes};
+    }
+
+    function renderBudgetProjection(projection) {
+      const results = document.getElementById('budgetResults');
+      if (!projection.schools) {
+        results.innerHTML = '<div class="budget-note">Tidak ada sekolah dengan jumlah siswa lebih dari 0 di kabupaten ini.</div>';
+        document.getElementById('btnDownloadBudget').disabled = true;
+        lastBudgetProjection = null;
+        return;
+      }
+      const selectedMode = document.getElementById('budgetModeSelect').value;
+      const selectedScenario = projection.modes.find(mode => mode.key === selectedMode) || projection.modes[0];
+      const scenarios = projection.modes.map(mode => `
+        <div class="budget-scenario ${mode.key === selectedMode ? 'is-selected' : ''}">
+          <div class="budget-scenario-head"><span>${mode.label}</span><span class="budget-scenario-total">${formatRupiah(mode.totalMonthly)} / bulan</span></div>
+          <div class="budget-scenario-metrics">
+            <div><span>Jarak/bulan</span><strong>${mode.monthlyKm.toLocaleString('id-ID',{maximumFractionDigits:1})} km</strong></div>
+            <div><span>Tarif × faktor</span><strong>${formatRupiah(mode.tariff)} × ${mode.factor.toLocaleString('id-ID',{maximumFractionDigits:2})}</strong></div>
+            <div><span>Logistik/bulan</span><strong>${formatRupiah(mode.logisticsMonthly)}</strong></div>
+          </div>
+        </div>
+      `).join('');
+      const distanceModelLabel = projection.distanceModel === 'hub'
+        ? 'hub logistik yang dipilih ke semua sekolah'
+        : 'pusat klaster dapur ke sekolah anggota';
+      results.innerHTML = `
+        <div class="budget-summary-grid">
+          <div class="budget-summary"><span>Sekolah / siswa</span><strong>${projection.schools.toLocaleString('id-ID')} / ${projection.students.toLocaleString('id-ID')}</strong></div>
+          <div class="budget-summary"><span>Dapur satelit / sentral</span><strong>${projection.plan.satellite.toLocaleString('id-ID')} / ${projection.plan.central.toLocaleString('id-ID')}</strong></div>
+          <div class="budget-summary"><span>Biaya fasilitas / bulan</span><strong>${formatRupiah(projection.facilityMonthly)}</strong></div>
+          <div class="budget-summary"><span>Jarak kumulatif sekali jalan</span><strong>${projection.baseOneWayKm.toLocaleString('id-ID',{maximumFractionDigits:1})} km</strong></div>
+        </div>
+        <div class="budget-total"><span>Total bulanan dengan moda ${selectedScenario.label}</span><strong>${formatRupiah(selectedScenario.totalMonthly)}</strong></div>
+        <div class="budget-scenario-list">${scenarios}</div>
+        ${projection.hubInputInvalid ? '<div class="budget-note">Koordinat hub tidak valid; perhitungan memakai centroid berbobot siswa. Latitude Indonesia: -12 sampai 7, longitude: 90 sampai 145.</div>' : ''}
+        ${projection.baseOneWayKm < 0.01 ? '<div class="budget-note">Jarak dasar mendekati 0 km. Ini bisa terjadi jika data hanya memiliki satu titik sekolah atau koordinat sekolah berimpit. Cek koordinat sebelum memakai hasil biaya.</div>' : ''}
+        <div class="budget-note">Model jarak: ${distanceModelLabel}. Jarak garis lurus dikalikan faktor moda, pulang-pergi, trip per sekolah per hari, hari operasi, dan tarif/km. Ini proyeksi awal, bukan rute jalan, feri, atau penerbangan terverifikasi. Biaya fasilitas dan tarif awal adalah variabel contoh; sesuaikan dengan penawaran setempat. Radius klaster: ${projection.radius} km.</div>
+      `;
+      lastBudgetProjection = projection;
+      document.getElementById('btnDownloadBudget').disabled = false;
+    }
+    function calculateSelectedBudget() {
+      const province = document.getElementById('budgetProvinceSelect').value;
+      const county = document.getElementById('budgetCountySelect').value;
+      if (!province || !county) {
+        document.getElementById('budgetResults').innerHTML = '<div class="budget-note">Pilih provinsi dan kabupaten untuk melihat anggaran.</div>';
+        document.getElementById('btnDownloadBudget').disabled = true;
+        lastBudgetProjection = null;
+        return;
+      }
+      renderBudgetProjection(getBudgetProjection(province,county));
+    }
+
+    function downloadBudgetCsv() {
+      if (!lastBudgetProjection) return;
+      const projection = lastBudgetProjection;
+      const selectedMode = document.getElementById('budgetModeSelect').value;
+      const rows = [
+        ['Kategori','Nilai'],
+        ['Provinsi',projection.province],['Kabupaten',projection.county],
+        ['Jumlah sekolah',projection.schools],['Total siswa',projection.students],
+        ['Radius pengelompokan (km)',projection.radius],
+        ['Dapur satelit',projection.plan.satellite],['Dapur sentral',projection.plan.central],
+        ['Model jarak distribusi',projection.distanceModel],
+        ['Hub logistik latitude',projection.hub.lat],['Hub logistik longitude',projection.hub.lng],
+        ['Biaya satelit per dapur per bulan (Rp)',Number(document.getElementById('budgetSatelliteMonthly').value)||0],
+        ['Biaya sentral per dapur per bulan (Rp)',Number(document.getElementById('budgetCentralMonthly').value)||0],
+        ['Trip per sekolah per hari',projection.tripsPerDay],['Hari operasi per bulan',projection.daysPerMonth],
+        ['Biaya fasilitas per bulan (Rp)',projection.facilityMonthly],
+        ['Moda total terpilih',projection.modes.find(mode => mode.key === selectedMode)?.label || 'Mobil'],
+        ['Asumsi','Jarak garis lurus × faktor moda × pulang-pergi × trip/hari × hari operasi × tarif/km'],
+        [],['Moda','Jarak distribusi per bulan (km)','Faktor rute','Tarif (Rp/km)','Logistik per bulan (Rp)','Total per bulan (Rp)'],
+        ...projection.modes.map(mode => [mode.label,mode.monthlyKm,mode.factor,mode.tariff,mode.logisticsMonthly,mode.totalMonthly])
+      ];
+      const csv = '\uFEFF' + rows.map(row => row.map(value => `"${String(value ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `anggaran-dapur-${projection.county.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url),1000);
     }
 
     // 5. Render Titik, Analisis Radius & Popup
@@ -1997,8 +2322,7 @@
           headers:{'Content-Type':'application/json','X-Client-Id':'dapur-satelit-school-map'},
           body:JSON.stringify({
             locations:coordinates.map(point => ({lat:point.lat,lon:point.lng})),
-            costing:useMotorcycleProfile ? 'motor_scooter' : 'auto',
-            costing_options:useMotorcycleProfile ? {motor_scooter:{top_speed:45,use_primary:0.45}} : undefined,
+            costing:useMotorcycleProfile ? 'motorcycle' : 'auto',
             units:'kilometers',language:'id-ID'
           })
         });
@@ -2041,7 +2365,7 @@
         lastError = error;
       }
       if (useMotorcycleProfile) {
-        throw lastError || new Error('Rute motor tidak ditemukan pada profil motor scooter.');
+        throw lastError || new Error('Rute motor tidak ditemukan pada profil motor.');
       }
       throw lastError || new Error('Titik rute terlalu jauh dari jalan pada data peta.');
     }
@@ -2109,38 +2433,24 @@
           if (requestId !== transportRequestId) return false;
           const schools = area.schools.slice(start,start + batchSize);
           try {
-            let distancesMeters;
-            let durationsSeconds;
-            let response;
-            let data;
-            if (transportMode === 'motorcycle') {
-              response = await fetch('https://valhalla1.openstreetmap.de/sources_to_targets', {
-                method:'POST',
-                headers:{'Content-Type':'application/json','X-Client-Id':'dapur-satelit-school-map'},
-                body:JSON.stringify({
-                  sources:[{lat:source.lat,lon:source.lng}],
-                  targets:schools.map(school => ({lat:school.lat,lon:school.lng})),
-                  costing:'motor_scooter',
-                  costing_options:{motor_scooter:{top_speed:45,use_primary:0.45}},
-                  units:'kilometers',verbose:false
-                })
-              });
-              data = await response.json();
-              const matrix = data.sources_to_targets;
-              if (!response.ok || !matrix?.distances?.length || !matrix?.durations?.length) {
-                throw new Error(data.error || 'Matriks rute motor tidak tersedia');
-              }
-              distancesMeters = matrix.distances[0].map(distance => distance == null ? null : distance * 1000);
-              durationsSeconds = matrix.durations[0];
-            } else {
-              const coordinates = [source, ...schools].map(point => `${point.lng},${point.lat}`).join(';');
-              const destinations = schools.map((_,index) => index + 1).join(';');
-              response = await fetch(`https://router.project-osrm.org/table/v1/driving/${coordinates}?sources=0&destinations=${destinations}&annotations=distance,duration`);
-              data = await response.json();
-              if (!response.ok || data.code !== 'Ok') throw new Error(data.message || 'Tabel jalan gagal dimuat');
-              distancesMeters = data.distances?.[0] || [];
-              durationsSeconds = data.durations?.[0] || [];
+            const costing = transportMode === 'motorcycle' ? 'motorcycle' : 'auto';
+            const response = await fetch('https://valhalla1.openstreetmap.de/sources_to_targets', {
+              method:'POST',
+              headers:{'Content-Type':'application/json','X-Client-Id':'dapur-satelit-school-map'},
+              body:JSON.stringify({
+                sources:[{lat:source.lat,lon:source.lng}],
+                targets:schools.map(school => ({lat:school.lat,lon:school.lng})),
+                costing, units:'kilometers', verbose:false
+              })
+            });
+            const data = await response.json();
+            const matrix = data.sources_to_targets;
+            if (!response.ok || !matrix?.distances?.length || !matrix?.durations?.length) {
+              throw new Error(data.error || `Matriks rute ${getTransportModeLabel()} tidak tersedia`);
             }
+            // Valhalla returns distance in requested units (km), duration in seconds.
+            const distancesMeters = matrix.distances[0].map(distance => distance == null ? null : distance * 1000);
+            const durationsSeconds = matrix.durations[0];
             schools.forEach((school,index) => {
               const distance = distancesMeters[index];
               const duration = durationsSeconds[index];
@@ -2165,17 +2475,13 @@
           if (transportMode === 'sea') {
             transportEstimates.set(school.id, {
               distance:null,duration:null,
-              distanceText:'Periksa jalur feri',durationText:'â€”'
+              distanceText:'Periksa jalur feri',durationText:'—'
             });
             return;
           }
-          const distanceKm = getDistanceKm(source.lat,source.lng,school.lat,school.lng);
-          const minutes = 35 + (distanceKm / 500) * 60;
           transportEstimates.set(school.id, {
-            distance:distanceKm * 1000,
-            duration:minutes * 60,
-            distanceText:`±${distanceKm.toFixed(1)} km`,
-            durationText:`±${formatTravelTime(minutes)}`
+            distance:null,duration:null,
+            distanceText:'Data penerbangan tidak tersedia',durationText:'—'
           });
         });
       }
@@ -2188,7 +2494,12 @@
       }).bindPopup(`<strong>Titik dapur usulan</strong><br>${escapeHtml(area.area)}, ${escapeHtml(area.kabupaten)}<br>${area.schools.length} sekolah pada area sampel`).addTo(transportLayer);
       sourceMarker.setZIndexOffset(1400);
       map.fitBounds(L.latLngBounds([[source.lat,source.lng],...area.schools.map(school => [school.lat,school.lng])]), {padding:[55,55],maxZoom:13});
-      status.textContent = `Estimasi dihitung dari titik dapur usulan ke ${area.schools.length} sekolah di ${area.area}. Klik nama sekolah untuk melihat jalurnya.`;
+      const reachable = [...transportEstimates.values()].filter(estimate => Number.isFinite(estimate.distance)).length;
+      status.textContent = transportMode === 'sea'
+        ? 'Jalur laut hanya dinyatakan tersedia jika router menemukan segmen feri OSM untuk tujuan yang dipilih. Jadwal kapal tidak tersedia.'
+        : transportMode === 'air'
+          ? 'Data peta tidak menyediakan rute penerbangan atau jadwal. Tidak ada jarak dan waktu udara yang direka.'
+          : `${reachable} dari ${area.schools.length} sekolah memiliki jalur ${getTransportModeLabel()} pada graf jalan OpenStreetMap/Valhalla. Klik sekolah untuk melihat rute. Estimasi tidak memakai trafik langsung.`;
       return true;
     }
 
@@ -2271,7 +2582,7 @@
           };
           window.setTimeout(fitRouteToMap,120);
           const roadNote = transportMode === 'motorcycle'
-            ? 'Profil motor skuter, tanpa trafik langsung.'
+            ? 'Profil sepeda motor pada graf jalan, tanpa trafik langsung.'
             : `Tol ${routeFeatures.toll ? 'terdeteksi' : 'tidak terdeteksi pada data rute'}${routeFeatures.motorway ? '; jalan bebas hambatan terdeteksi' : ''}. Tanpa trafik langsung.`;
           const accessNote = accessDistance > 0 ? ` Akses pendek ke jalan terdekat ${Math.round(accessDistance)} m; jarak dan ETA jaringan utama tidak memasukkan bagian ini.` : '';
           routeSummary = `Rute ${getTransportModeLabel()} dari ${routeResult.provider}: ${(route.distance/1000).toFixed(1)} km, estimasi ${formatTravelTime(route.duration/60)}. ${roadNote}${accessNote}`;
@@ -2297,11 +2608,11 @@
           renderTransportSchoolList(area.schools);
         } catch (error) {
           if (requestId !== transportRequestId) return;
-          routeSummary = 'Rute jalan tidak tersedia untuk pasangan titik ini. Tidak ada garis perkiraan yang ditampilkan.';
+          routeSummary = `Router jalan tidak menemukan jalur ${getTransportModeLabel()} tersambung ke kedua titik pada data OpenStreetMap/Valhalla. Titik mungkin tidak tersnap ke jalan yang dapat dilalui atau graf jalannya terputus. Tidak ada garis perkiraan yang ditampilkan. Detail: ${error.message}`;
           document.getElementById('transportDistance').textContent = '—';
           document.getElementById('transportEta').textContent = '—';
-          document.getElementById('placeRouteMetric').textContent = 'Jalur darat tidak ditemukan';
-          document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Coba buka rute di Google Maps atau pilih sekolah lain.</div>';
+          document.getElementById('placeRouteMetric').textContent = `Jalur ${getTransportModeLabel()} tidak ditemukan`;
+          document.getElementById('placeRouteInstructions').innerHTML = `<div class="place-subtitle">Tidak ada jalur ${getTransportModeLabel()} tersambung pada data jalan OpenStreetMap untuk kedua titik ini. Coba mode lain atau cek titik dapur/sekolah. Tidak ditampilkan garis lurus sebagai rute.</div>`;
         }
       } else {
         if (transportMode === 'sea') {
@@ -2351,21 +2662,14 @@
           document.getElementById('placeRouteStatus').textContent = routeSummary;
           return;
         }
-        const directKm = getDistanceKm(source.lat, source.lng, destination.lat, destination.lng);
-        const estimateKm = directKm;
-        const estimateMinutes = 35 + (estimateKm / 500) * 60;
-        drawIndicativeRoute([[source.lat,source.lng],[destination.lat,destination.lng]],estimateKm,estimateMinutes);
-        routeSummary = 'Perkiraan udara berupa garis langsung; belum mencakup bandara, jadwal, atau koridor penerbangan.';
-        document.getElementById('transportDistance').textContent = `±${estimateKm.toFixed(1)} km`;
-        document.getElementById('transportEta').textContent = `±${formatTravelTime(estimateMinutes)}`;
-        document.getElementById('placeRouteMetric').textContent = `±${estimateKm.toFixed(1)} km · ±${formatTravelTime(estimateMinutes)}`;
-        document.getElementById('routeInstructions').innerHTML = '<div class="detail-empty">Petunjuk belok belum tersedia untuk estimasi moda ini.</div>';
-        document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Perkiraan langsung. Belum menghitung pelabuhan, bandara, jadwal, atau jalur navigasi.</div>';
+        routeSummary = 'Rute udara dan estimasi waktu tidak tersedia dari data OpenStreetMap. Perlu bandara asal/tujuan dan jadwal/operator penerbangan terverifikasi.';
+        document.getElementById('transportDistance').textContent = 'Tidak tersedia';
+        document.getElementById('transportEta').textContent = 'Tidak tersedia';
+        document.getElementById('placeRouteMetric').textContent = 'Data penerbangan tidak tersedia';
+        document.getElementById('routeInstructions').innerHTML = '<div class="detail-empty">Peta jalan tidak menyediakan jadwal penerbangan.</div>';
+        document.getElementById('placeRouteInstructions').innerHTML = '<div class="place-subtitle">Moda udara baru bisa dihitung jika bandara asal/tujuan dan jadwal operator tersedia. Tidak ada garis lurus yang ditampilkan sebagai rute penerbangan.</div>';
         document.getElementById('btnGoogleMapsRoute').classList.remove('visible');
-        transportEstimates.set(destination.id, {
-          distance:estimateKm*1000, duration:estimateMinutes*60,
-          distanceText:`±${estimateKm.toFixed(1)} km`, durationText:`±${formatTravelTime(estimateMinutes)}`
-        });
+        transportEstimates.set(destination.id, {distance:null,duration:null,distanceText:'Data penerbangan tidak tersedia',durationText:'—'});
         renderTransportSchoolList(area.schools);
       }
       if (requestId !== transportRequestId) return;
@@ -2555,6 +2859,25 @@
 
     document.getElementById('btnReset').addEventListener('click', resetAllFilters);
     document.getElementById('activeFilterPill').addEventListener('click', resetAllFilters);
+    document.getElementById('budgetProvinceSelect').addEventListener('change', () => {
+      updateBudgetCountyOptions();
+      if (document.getElementById('budgetCountySelect').value) setBudgetHubDefault();
+      calculateSelectedBudget();
+    });
+    document.getElementById('budgetCountySelect').addEventListener('change', () => {
+      setBudgetHubDefault();
+      calculateSelectedBudget();
+    });
+    document.getElementById('budgetModeSelect').addEventListener('change', calculateSelectedBudget);
+    document.getElementById('budgetDistanceModel').addEventListener('change', calculateSelectedBudget);
+    document.getElementById('btnCalculateBudget').addEventListener('click', calculateSelectedBudget);
+    document.getElementById('btnDownloadBudget').addEventListener('click', downloadBudgetCsv);
+    [
+      'budgetRadius','budgetSatelliteMonthly','budgetCentralMonthly','budgetTripsPerDay','budgetDaysPerMonth',
+      'budgetHubLat','budgetHubLng',
+      'budgetTariffMotor','budgetFactorMotor','budgetTariffCar','budgetFactorCar',
+      'budgetTariffSea','budgetFactorSea','budgetTariffAir','budgetFactorAir'
+    ].forEach(id => document.getElementById(id).addEventListener('input',calculateSelectedBudget));
 
     document.getElementById('mobileSheetBar').addEventListener('click', () => {
       const expanded = document.body.classList.toggle('mobile-panel-expanded');
